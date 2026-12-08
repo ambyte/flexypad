@@ -50,7 +50,7 @@ build.rs         embeds the executable icon (embed-resource, ICON resource ID 1,
 assets/
   flexypad.svg   icon source; build_icon.py generates .ico and .png (command in its docstring)
 .github/workflows/release.yml  builds stable version tags and publishes after every package succeeds
-packaging/        Linux DEB/RPM, macOS app bundle, and Windows installer/portable ZIP
+packaging/        Linux DEB/RPM, macOS DMG, and Windows installer/portable ZIP
 locales/         twelve flat JSON UI-translation catalogs, embedded at compile time
 src/
   main.rs        bootstrap: application(), initialization, key bindings, window

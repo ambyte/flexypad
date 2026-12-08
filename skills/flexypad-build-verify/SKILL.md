@@ -47,10 +47,10 @@ at the top of `main.rs`, otherwise a console window flashes.
 
 ## GitHub release packaging
 
-For GitHub release packaging, see [GitHub releases](../../README.md#-github-releases). Validate
-`.github/workflows/release.yml` with `actionlint`; when changing a packager, build and inspect its
+Validate `.github/workflows/release.yml` with `actionlint`; when changing a packager, build and inspect its
 output on the corresponding platform. The workflow pins Rust to a tested version and uses `--locked`.
 Keep its expected asset list in sync with the packagers so a partial release cannot be published.
+On macOS, mount each DMG and check that it contains `FlexyPad.app` and a shortcut to `/Applications`.
 
 ## Memory measurement (Windows)
 

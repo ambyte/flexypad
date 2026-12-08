@@ -41,4 +41,11 @@ EOF
 plutil -lint "$app/Contents/Info.plist"
 codesign --force --sign - "$app"
 codesign --verify --strict "$app"
-ditto -c -k --keepParent "$app" "$output/FlexyPad-$version-${RELEASE_PLATFORM:?}.zip"
+
+image_root="$work/image"
+mkdir "$image_root"
+mv "$app" "$image_root/"
+ln -s /Applications "$image_root/Applications"
+dmg="$output/FlexyPad-$version-${RELEASE_PLATFORM:?}.dmg"
+hdiutil create -ov -volname FlexyPad -srcfolder "$image_root" -format UDZO "$dmg"
+hdiutil verify "$dmg"

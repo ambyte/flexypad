@@ -156,8 +156,8 @@ jobs:
           packages=(
             "flexypad_${RELEASE_VERSION}_amd64.deb"
             "flexypad-${RELEASE_VERSION}-1.x86_64.rpm"
-            "FlexyPad-${RELEASE_VERSION}-macos-x64.zip"
-            "FlexyPad-${RELEASE_VERSION}-macos-arm64.zip"
+            "FlexyPad-${RELEASE_VERSION}-macos-x64.dmg"
+            "FlexyPad-${RELEASE_VERSION}-macos-arm64.dmg"
             "FlexyPad-${RELEASE_VERSION}-windows-x64-setup.exe"
             "FlexyPad-${RELEASE_VERSION}-windows-x64-portable.zip"
             "FlexyPad-${RELEASE_VERSION}-windows-arm64-setup.exe"
@@ -184,5 +184,5 @@ jobs:
           else
             gh release create "$tag" --verify-tag --draft --title "FlexyPad $tag" --generate-notes
           fi
-          gh release upload "$tag" --clobber -- ./*.deb ./*.rpm ./*.zip ./*.exe SHA256SUMS.txt
+          gh release upload "$tag" --clobber -- ./*.deb ./*.rpm ./*.dmg ./*.zip ./*.exe SHA256SUMS.txt
           gh release edit "$tag" --draft=false
