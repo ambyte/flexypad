@@ -8,6 +8,8 @@ A fast, lightweight desktop text editor inspired by Notepad++.
 Built with Rust and [gpui-kit](https://github.com/longbridge/gpui-kit) (GPUI + gpui-component),
 with tabbed multi-pane editing, syntax highlighting, encoding support, session recovery, and an optional AI assistant.
 
+[Project website](https://ambyte.github.io/flexypad/) · [Latest release](https://github.com/ambyte/flexypad/releases/latest)
+
 The project targets Windows 10/11, macOS, and Linux. The build instructions below include
 Windows-specific prerequisites; other platforms also require GPUI's native build dependencies.
 
@@ -413,6 +415,7 @@ text-file safety, UI/UX, and build verification; vendored gpui-kit guides docume
 
 | Area | Entry points |
 | --- | --- |
+| Project website and deployment | [`website/`](website/), [`assets/screenshots/`](assets/screenshots/), [Pages workflow](.github/workflows/pages.yml) |
 | Application startup and keyboard actions | [`src/main.rs`](src/main.rs), [`src/actions.rs`](src/actions.rs) |
 | Root view and feature-specific UI | [`src/app/mod.rs`](src/app/mod.rs) and the other modules in [`src/app/`](src/app/) |
 | Tabs and groups | [`src/app/tabs.rs`](src/app/tabs.rs), [`src/app/tab_bar.rs`](src/app/tab_bar.rs), [`src/app/tab_groups.rs`](src/app/tab_groups.rs), [`src/tab_groups.rs`](src/tab_groups.rs) |

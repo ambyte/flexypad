@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FlexyPad — A lightweight desktop text editor</title>
+  <meta name="description" content="FlexyPad is a free, open-source text editor for Windows, macOS, and Linux. Edit in split panes, preview Markdown, and pick up right where you left off.">
+  <meta name="theme-color" content="#101019">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="FlexyPad — Make room for your text">
+  <meta property="og:description" content="A lightweight, open-source desktop text editor for Windows, macOS, and Linux.">
+  <meta property="og:url" content="https://ambyte.github.io/flexypad/">
+  <meta property="og:image" content="https://ambyte.github.io/flexypad/assets/screenshots/00-app.png">
+  <meta property="og:image:alt" content="FlexyPad showing a Markdown document in its dark desktop interface">
+  <link rel="canonical" href="https://ambyte.github.io/flexypad/">
+  <link rel="icon" type="image/svg+xml" href="assets/flexypad.svg">
+  <link rel="stylesheet" href="styles.css">
+  <script src="gallery.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header" id="top">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top"><img src="assets/flexypad.svg" alt="" width="34" height="34">FlexyPad</a>
+      <nav aria-label="Main">
+        <a href="#features">Features</a>
+        <a href="#screenshots">Screenshots</a>
+        <a href="#download">Download</a>
+        <a class="repo-link" href="https://github.com/ambyte/flexypad">GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow hero-label">Open-source desktop editor</p>
+          <h1 id="hero-title">Make room<br>for your <em>text.</em></h1>
+          <p class="intro">FlexyPad is a lightweight text editor for code, notes, and configuration files. Inspired by Notepad++, built with Rust.</p>
+          <div class="actions">
+            <a class="button primary" href="#download">Download FlexyPad <span aria-hidden="true">↓</span></a>
+            <a class="button secondary" href="#screenshots">View screenshots</a>
+          </div>
+          <ul class="platforms" aria-label="Supported platforms">
+            <li>Windows 10/11</li><li>macOS</li><li>Linux</li>
+          </ul>
+        </div>
+        <figure class="hero-shot">
+          <a class="shot" href="assets/screenshots/00-app.png" data-shot aria-label="Enlarge the FlexyPad overview screenshot">
+            <img src="assets/screenshots/00-app.png" width="1589" height="1103" fetchpriority="high" alt="Dark FlexyPad window with a file sidebar, tabs, a toolbar, and a rendered README">
+          </a>
+          <figcaption class="shot-meta"><span>FlexyPad in action</span><span>Markdown preview</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="wrap section" id="features" aria-labelledby="features-title">
+      <header class="section-heading">
+        <p class="eyebrow"><span>01</span> / Features</p>
+        <h2 id="features-title">A workspace that fits the file.</h2>
+        <p>Keep related files together, work side by side, and get back to what you were doing the next time you open FlexyPad.</p>
+      </header>
+      <div class="feature-grid">
+        <article class="feature">
+          <svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M13 4v16M3 9h10"/></svg>
+          <h3>Tabs, groups, and split panes</h3>
+          <p>Pin the files you reach for most, group related tabs by color, and drag documents into resizable panes.</p>
+        </article>
+        <article class="feature">
+          <svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-2-15-4 18"/></svg>
+          <h3>Syntax and text tools</h3>
+          <p>Highlight roughly 200 languages, find and replace with regex, or format JSON, XML, HTML, YAML, and Caddyfiles.</p>
+        </article>
+        <article class="feature">
+          <svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M6 15V9l3 3 3-3v6m4-6v6m-2-2 2 2 2-2"/></svg>
+          <h3>Markdown preview</h3>
+          <p>Write in source view, check a live preview beside your text, or switch to preview-only mode for reading.</p>
+        </article>
+        <article class="feature">
+          <svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16M5.5 12h4m5 0h4m-2-2v4"/></svg>
+          <h3>File comparison</h3>
+          <p>Compare a document with its neighboring tab or its saved version. Read changes side by side or in a unified diff.</p>
+        </article>
+        <article class="feature">
+          <svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6m-5.7 0a9 9 0 1 1 .8 7M12 7v5l3 2"/></svg>
+          <h3>Encoding and session recovery</h3>
+          <p>Work with Unicode or legacy encodings and choose your line endings. On restart, recover tabs, pane layout, and unsaved text.</p>
+        </article>
+        <article class="feature">
+          <svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4L12 3Z"/></svg>
+          <h3>Optional AI assistant</h3>
+          <p>Ask about the current file or request changes to review as a diff. FlexyPad only applies proposed edits when you approve them.</p>
+        </article>
+      </div>
+      <a class="text-link" href="https://github.com/ambyte/flexypad#readme">Read the full documentation <span aria-hidden="true">↗</span></a>
+    </section>
+
+    <section class="gallery-band" id="screenshots" aria-labelledby="screenshots-title">
+      <div class="wrap section">
+        <header class="section-heading">
+          <p class="eyebrow"><span>02</span> / Screenshots</p>
+          <h2 id="screenshots-title">See FlexyPad at work.</h2>
+          <p>Four everyday workflows, each shown in a different color scheme. Select a screenshot to enlarge it.</p>
+        </header>
+        <div class="gallery-grid">
+          <figure>
+            <a class="shot" href="assets/screenshots/01-editor-tokyo-night.png" data-shot aria-label="Enlarge the syntax highlighting screenshot">
+              <img src="assets/screenshots/01-editor-tokyo-night.png" width="1922" height="1370" loading="lazy" decoding="async" alt="FlexyPad's code editor with syntax highlighting in the Tokyo Night theme">
+            </a>
+            <figcaption class="shot-meta"><span>Syntax highlighting</span><span>Tokyo Night</span></figcaption>
+          </figure>
+          <figure>
+            <a class="shot" href="assets/screenshots/02-markdown-flexoki-light.png" data-shot aria-label="Enlarge the Markdown split view screenshot">
+              <img src="assets/screenshots/02-markdown-flexoki-light.png" width="1922" height="1370" loading="lazy" decoding="async" alt="Markdown source beside its rendered preview in the Flexoki Light theme">
+            </a>
+            <figcaption class="shot-meta"><span>Markdown split view</span><span>Flexoki Light</span></figcaption>
+          </figure>
+          <figure>
+            <a class="shot" href="assets/screenshots/03-diff-catppuccin-mocha.png" data-shot aria-label="Enlarge the file comparison screenshot">
+              <img src="assets/screenshots/03-diff-catppuccin-mocha.png" width="1922" height="1370" loading="lazy" decoding="async" alt="Side-by-side file comparison with added and removed lines in Catppuccin Mocha">
+            </a>
+            <figcaption class="shot-meta"><span>File comparison</span><span>Catppuccin Mocha</span></figcaption>
+          </figure>
+          <figure>
+            <a class="shot" href="assets/screenshots/04-panes-ayu-light.png" data-shot aria-label="Enlarge the multi-pane workspace screenshot">
+              <img src="assets/screenshots/04-panes-ayu-light.png" width="1922" height="1370" loading="lazy" decoding="async" alt="A FlexyPad workspace with several documents in separate panes in Ayu Light">
+            </a>
+            <figcaption class="shot-meta"><span>Multi-pane workspace</span><span>Ayu Light</span></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap section" id="download" aria-labelledby="download-title">
+      <header class="section-heading">
+        <p class="eyebrow"><span>03</span> / Downloads</p>
+        <h2 id="download-title">Get FlexyPad.</h2>
+        <p>Choose a package for your desktop. These downloads are for <a href="https://github.com/ambyte/flexypad/releases/tag/v0.1.0">version 0.1.0</a>.</p>
+      </header>
+      <div class="download-grid">
+        <article class="download-card">
+          <h3>Windows</h3>
+          <p>Windows 10 or 11. Run the installer or extract the portable ZIP.</p>
+          <ul class="package-list">
+            <li><a href="https://github.com/ambyte/flexypad/releases/download/v0.1.0/FlexyPad-0.1.0-windows-x64-setup.exe">x64 installer <span aria-hidden="true">↓</span></a></li>
+            <li><a href="https://github.com/ambyte/flexypad/releases/download/v0.1.0/FlexyPad-0.1.0-windows-arm64-setup.exe">ARM64 installer <span aria-hidden="true">↓</span></a></li>
+            <li><a href="https://github.com/ambyte/flexypad/releases/download/v0.1.0/FlexyPad-0.1.0-windows-x64-portable.zip">x64 portable ZIP <span aria-hidden="true">↓</span></a></li>
+            <li><a href="https://github.com/ambyte/flexypad/releases/download/v0.1.0/FlexyPad-0.1.0-windows-arm64-portable.zip">ARM64 portable ZIP <span aria-hidden="true">↓</span></a></li>
+          </ul>
+        </article>
+        <article class="download-card">
+          <h3>macOS</h3>
+          <p>Unzip the archive and move FlexyPad.app to Applications.</p>
+          <ul class="package-list">
+            <li><a href="https://github.com/ambyte/flexypad/releases/download/v0.1.0/FlexyPad-0.1.0-macos-arm64.zip">Apple silicon ZIP <span aria-hidden="true">↓</span></a></li>
+            <li><a href="https://github.com/ambyte/flexypad/releases/download/v0.1.0/FlexyPad-0.1.0-macos-x64.zip">Intel ZIP <span aria-hidden="true">↓</span></a></li>
+          </ul>
+        </article>
+        <article class="download-card">
+          <h3>Linux</h3>
+          <p>For x86-64 desktops. Use your distribution’s package manager.</p>
+          <ul class="package-list">
+            <li><a href="https://github.com/ambyte/flexypad/releases/download/v0.1.0/flexypad_0.1.0_amd64.deb">Debian / Ubuntu (.deb) <span aria-hidden="true">↓</span></a></li>
+            <li><a href="https://github.com/ambyte/flexypad/releases/download/v0.1.0/flexypad-0.1.0-1.x86_64.rpm">Fedora (.rpm) <span aria-hidden="true">↓</span></a></li>
+          </ul>
+        </article>
+      </div>
+      <div class="resource-links">
+        <a class="text-link" href="https://github.com/ambyte/flexypad/releases/latest">Latest release <span aria-hidden="true">↗</span></a>
+        <a class="text-link" href="https://github.com/ambyte/flexypad/releases/download/v0.1.0/SHA256SUMS.txt">SHA-256 checksums <span aria-hidden="true">↓</span></a>
+        <a class="text-link" href="https://github.com/ambyte/flexypad#-build-and-run">Build from source <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+
+    <section class="wrap section quick-answers" aria-labelledby="faq-title">
+      <header class="section-heading">
+        <p class="eyebrow"><span>04</span> / FAQ</p>
+        <h2 id="faq-title">Good to know.</h2>
+      </header>
+      <div class="faq-list">
+        <details>
+          <summary>Is FlexyPad free?</summary>
+          <p>Yes. FlexyPad is free and open source under the Apache License 2.0. Optional third-party AI services may have their own charges or usage limits.</p>
+        </details>
+        <details>
+          <summary>Do I need an account or an internet connection?</summary>
+          <p>No account or internet connection is needed to edit local files. Update checks, theme downloads, remote Markdown images, and remote AI services use the network.</p>
+        </details>
+        <details>
+          <summary>What does the AI assistant share?</summary>
+          <p>With a remote provider, requests include the current file’s text and conversation context. The panel is optional, and you can choose a local provider such as Ollama. Only connect MCP servers you trust: their tools can access resources beyond the current file.</p>
+        </details>
+        <details>
+          <summary>Where can I find the keyboard shortcuts?</summary>
+          <p>Open Help → Keyboard shortcuts in FlexyPad to see the bindings for your platform and keyboard layout, or browse the <a href="https://github.com/ambyte/flexypad#-keyboard-shortcuts">keyboard shortcut reference on GitHub</a>.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div>
+        <a class="brand" href="#top"><img src="assets/flexypad.svg" alt="" width="34" height="34">FlexyPad</a>
+        <p>Created by Sergey Gulyaev.</p>
+      </div>
+      <nav aria-label="Project links">
+        <a href="https://github.com/ambyte/flexypad">Source code</a>
+        <a href="https://github.com/ambyte/flexypad/issues">Report an issue</a>
+        <a href="https://github.com/ambyte/flexypad/blob/main/LICENSE">Apache License 2.0</a>
+      </nav>
+    </div>
+  </footer>
+
+  <dialog class="lightbox" aria-labelledby="lightbox-title">
+    <div class="lightbox-toolbar">
+      <h2 id="lightbox-title"></h2>
+      <form method="dialog"><button class="button secondary" autofocus>Close <span aria-hidden="true">×</span></button></form>
+    </div>
+    <div class="lightbox-image"></div>
+    <div class="lightbox-footer">
+      <a class="text-link" target="_blank" rel="noopener">Open original <span aria-hidden="true">↗</span></a>
+      <span class="lightbox-count" aria-live="polite"></span>
+      <div class="lightbox-controls">
+        <button class="button secondary" type="button" data-step="-1" aria-label="Previous screenshot">←</button>
+        <button class="button secondary" type="button" data-step="1" aria-label="Next screenshot">→</button>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>
