@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=FlexyPad
+Comment=Edit text files
+Exec=flexypad %F
+Icon=flexypad
+Terminal=false
+Categories=Utility;TextEditor;
+MimeType=text/plain;

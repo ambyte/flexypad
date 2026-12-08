@@ -45,6 +45,13 @@ Debug dependencies are optimized (`[profile.dev.package."*"] opt-level = 2`) bec
 On Windows the release binary should use the GUI subsystem: `#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]`
 at the top of `main.rs`, otherwise a console window flashes.
 
+## GitHub release packaging
+
+For GitHub release packaging, see [GitHub releases](../../README.md#-github-releases). Validate
+`.github/workflows/release.yml` with `actionlint`; when changing a packager, build and inspect its
+output on the corresponding platform. The workflow pins Rust to a tested version and uses `--locked`.
+Keep its expected asset list in sync with the packagers so a partial release cannot be published.
+
 ## Memory measurement (Windows)
 
 Run the release build, then in PowerShell:
