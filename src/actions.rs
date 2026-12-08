@@ -2,7 +2,6 @@
 
 use std::collections::HashSet;
 
-#[cfg(not(target_os = "macos"))]
 use gpui_kit::component::input;
 use gpui_kit::*;
 use serde::Deserialize;
@@ -132,7 +131,6 @@ pub struct SetColorTheme(pub SharedString);
 pub struct OpenRecent(pub usize);
 
 /// Key context of gpui-kit text inputs (`CONTEXT` in gpui-base `input/base/state.rs`, not exported).
-#[cfg(not(target_os = "macos"))]
 const EDITOR_CONTEXT: &str = "Input";
 
 /// `ctrl-<key>` on Windows and Linux, `cmd-<key>` on macOS.
