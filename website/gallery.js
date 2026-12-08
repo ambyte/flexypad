@@ -15,7 +15,7 @@ if (typeof lightbox.showModal === 'function') {
     current = (index + shots.length) % shots.length;
     const shot = shots[current];
     const thumbnail = shot.querySelector('img');
-    title.textContent = shot.closest('figure').querySelector('figcaption span').textContent;
+    title.textContent = shot.closest('figure').querySelector('figcaption span')?.textContent ?? 'FlexyPad overview';
     image.alt = thumbnail.alt;
     image.width = thumbnail.width;
     image.height = thumbnail.height;
