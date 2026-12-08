@@ -1,0 +1,98 @@
+[package]
+name = "flexypad"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100.1"
+description = "FlexyPad: a fast, light text editor built on gpui-kit"
+license = "Apache-2.0"
+publish = false
+
+[[bin]]
+name = "FlexyPad"
+path = "src/main.rs"
+
+[dependencies]
+# syntect, not tree-sitter: ~200 languages for a few MB instead of tens of MB.
+gpui-kit = { version = "0.12.0", features = ["syntect"] }
+# The syntax collection gpui-kit highlights with, read for the language list. Keep the `fancy` build:
+# `syntect-onig` would switch the whole app to Oniguruma (a C library).
+two-face = { version = "0.4.5", default-features = false, features = ["syntect-fancy"] }
+encoding_rs = "0.8"
+chardetng = "0.1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+dirs = "6"
+# Remote Markdown images and GitHub updates; rustls/ring are already in the dependency tree.
+ureq = "3"
+futures = "0.3"
+anyhow = "1"
+# Compare GitHub release tags using semantic version precedence.
+semver = "1"
+# Line diff behind the file comparison tab (already in the dependency tree via gpui-kit).
+similar = "2"
+data-url = "0.3"
+# OS interface language for the "system default" choice (already in the dependency tree).
+sys-locale = "0.3"
+# Small, pure-Rust document tools (no syntax-tree or native crypto dependencies).
+heck = "0.5"
+rand = "0.9"
+md-5 = "0.10"
+sha1 = "0.10"
+sha2 = "0.10"
+crc32fast = "1"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+# AI agent: rig without its default features (no CLI launcher, no derive macros).
+rig = { version = "0.46", default-features = false, features = ["agent", "reqwest", "rustls", "rmcp"], optional = true }
+rmcp = { version = "3.5", features = ["client", "transport-child-process", "transport-streamable-http-client-reqwest"], optional = true }
+tokio = { version = "1", features = ["rt-multi-thread", "process", "sync", "time"], optional = true }
+keyring-core = { version = "1", optional = true }
+# Process tree control for stdio MCP servers (the version rmcp uses).
+process-wrap = { version = "10", features = ["tokio1"], optional = true }
+# Header types of the MCP HTTP transport.
+http = { version = "1", optional = true }
+# Unicode-aware editor and agent search (already in the dependency tree).
+regex = "1"
+
+[target.'cfg(target_os = "windows")'.dependencies]
+windows-native-keyring-store = { version = "1", optional = true }
+# `CREATE_NO_WINDOW` for MCP servers; the version process-wrap uses.
+windows = { version = "0.62", features = ["Win32_System_Threading"], optional = true }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+apple-native-keyring-store = { version = "1", features = ["keychain"], optional = true }
+
+[target.'cfg(all(unix, not(target_os = "macos")))'.dependencies]
+zbus-secret-service-keyring-store = { version = "1", features = ["crypto-rust"], optional = true }
+
+[features]
+default = ["ai"]
+ai = [
+    "dep:rig",
+    "dep:rmcp",
+    "dep:tokio",
+    "dep:keyring-core",
+    "dep:process-wrap",
+    "dep:http",
+    "dep:windows",
+    "dep:windows-native-keyring-store",
+    "dep:apple-native-keyring-store",
+    "dep:zbus-secret-service-keyring-store",
+]
+
+[dev-dependencies]
+# Headless interaction tests for the real settings sheet and its nested model list.
+gpui-kit = { version = "0.12.0", features = ["test-support"] }
+# Scripted completion models for the agent loop tests.
+rig = { version = "0.46", default-features = false, features = ["agent", "test-utils"] }
+
+[build-dependencies]
+embed-resource = "3"
+
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true
