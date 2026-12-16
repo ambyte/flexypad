@@ -19,7 +19,7 @@ use gpui_kit::{
 /// Deliberately do not call FlexyPad::new: it restores the user's session, polls
 /// files, migrates AI configuration and starts a network update request.
 pub(in crate::app) fn fixture(cx: &mut TestAppContext) -> (AnyWindowHandle, Entity<FlexyPad>) {
-    cx.update(|cx| {
+    let opening = cx.update(|cx| {
         gpui_kit::init(cx);
         cx.set_reduce_motion(true);
         crate::actions::bind_keys(cx);
@@ -35,7 +35,7 @@ pub(in crate::app) fn fixture(cx: &mut TestAppContext) -> (AnyWindowHandle, Enti
                 None,
             ),
         ]);
-        let (handle, view) = gpui_kit::open_window(
+        gpui_kit::open_window(
             WindowOptions {
                 window_bounds: Some(WindowBounds::Windowed(Bounds::new(
                     Default::default(),
@@ -46,9 +46,8 @@ pub(in crate::app) fn fixture(cx: &mut TestAppContext) -> (AnyWindowHandle, Enti
             cx,
             |window, cx| cx.new(|cx| isolated_app(window, cx)),
         )
-        .expect("open tools test window");
-        (handle, view)
-    })
+    });
+    crate::app::finish_opening_test_window(cx, opening).expect("open tools test window")
 }
 
 fn isolated_app(window: &mut Window, cx: &mut Context<FlexyPad>) -> FlexyPad {

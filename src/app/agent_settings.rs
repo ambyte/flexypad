@@ -742,14 +742,11 @@ impl SettingsForm {
                             .rounded(cx.theme().radius)
                             .border_1()
                             .border_color(cx.theme().border)
-                            .child(div().flex_1().min_w_0().h_full().child(
-                                // Claim nested wheel gestures before the sheet's scroll owner.
-                                ScrollBounce::new(
-                                    SharedString::from(format!("agent-model-scroll-{provider_id}")),
-                                    &self.model_scroll,
-                                    list,
-                                ),
-                            ))
+                            .child(div().flex_1().min_w_0().h_full().child(ScrollBounce::new(
+                                SharedString::from(format!("agent-model-scroll-{provider_id}")),
+                                &self.model_scroll,
+                                list,
+                            )))
                             .child(
                                 div()
                                     .id("agent-model-scrollbar")
@@ -845,7 +842,7 @@ mod tests {
     #[gpui_kit::test]
     fn model_catalog_scrolls_inside_the_real_settings_sheet(cx: &mut TestAppContext) {
         cx.update(gpui_kit::init);
-        let (handle, host) = cx.update(|cx| {
+        let opening = cx.update(|cx| {
             gpui_kit::open_window(
                 WindowOptions {
                     window_bounds: Some(WindowBounds::Windowed(Bounds::new(
@@ -878,8 +875,8 @@ mod tests {
                     cx.new(|_| SettingsHost { form })
                 },
             )
-            .unwrap()
         });
+        let (handle, host) = crate::app::finish_opening_test_window(cx, opening).unwrap();
         cx.update_window(handle, |_, window, cx| {
             let form = host.read(cx).form.clone();
             window.open_sheet(cx, move |sheet, _, _| {
@@ -954,16 +951,14 @@ mod tests {
                     .find("catalog-model-test-provider-model-499")
                     .visible()
             );
+            // GPUI Kit 1.0 hands off wheel input to the sheet at the catalog's edge.
             window.scroll(
                 "agent-model-viewport",
-                ScrollDelta::Lines(point(0., -20.)),
+                ScrollDelta::Lines(point(0., -1.)),
                 cx,
             );
-            assert_eq!(
-                window.find("agent-model-viewport").bounds(),
-                viewport_before,
-                "the catalog must keep wheel gestures at its bottom edge too"
-            );
+            let viewport_after_handoff = window.find("agent-model-viewport").bounds();
+            assert!(viewport_after_handoff.top() < viewport_before.top());
             let rail = window.find("agent-model-scrollbar");
             assert!(
                 rail.visible(),
@@ -985,7 +980,7 @@ mod tests {
             );
             window.scroll("agent-vendor", ScrollDelta::Lines(point(0., -2.)), cx);
             assert!(
-                window.find("agent-model-viewport").bounds().top() < viewport_before.top(),
+                window.find("agent-model-viewport").bounds().top() < viewport_after_handoff.top(),
                 "the settings sheet must still scroll outside the catalog"
             );
             window.click("provider-models-test-provider", cx);

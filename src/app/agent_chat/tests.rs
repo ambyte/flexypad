@@ -26,7 +26,7 @@ impl Render for MessageHost {
 #[gpui_kit::test]
 fn chat_scrolls_only_when_messages_overflow(cx: &mut TestAppContext) {
     cx.update(gpui_kit::init);
-    let (handle, chat) = cx.update(|cx| {
+    let opening = cx.update(|cx| {
         gpui_kit::open_window(
             WindowOptions {
                 window_bounds: Some(WindowBounds::Windowed(Bounds::new(
@@ -57,8 +57,8 @@ fn chat_scrolls_only_when_messages_overflow(cx: &mut TestAppContext) {
                 })
             },
         )
-        .unwrap()
     });
+    let (handle, chat) = crate::app::finish_opening_test_window(cx, opening).unwrap();
     cx.update_window(handle, |_, window, cx| {
         window.render_frame(cx);
         let scroll = chat.read(cx).scroll.clone();
@@ -170,12 +170,12 @@ fn chat_scrolls_only_when_messages_overflow(cx: &mut TestAppContext) {
 #[gpui_kit::test]
 fn sent_user_message_can_be_selected_and_copied(cx: &mut TestAppContext) {
     cx.update(gpui_kit::init);
-    let (handle, _) = cx.update(|cx| {
+    let opening = cx.update(|cx| {
         gpui_kit::open_window(WindowOptions::default(), cx, |_, cx| {
             cx.new(|_| MessageHost)
         })
-        .unwrap()
     });
+    let (handle, _) = crate::app::finish_opening_test_window(cx, opening).unwrap();
     cx.update_window(handle, |_, window, cx| {
         window.render_frame(cx);
         window.click_at("sent-message", point(px(8.), px(8.)), cx);

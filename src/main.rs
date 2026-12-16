@@ -113,18 +113,18 @@ fn main() {
             })
             .detach();
 
-            let (handle, view) = gpui_kit::open_window(
+            let opening = gpui_kit::open_window(
                 WindowOptions {
                     ..TitleBar::window_options()
                 },
                 cx,
                 move |window, cx| cx.new(|cx| FlexyPad::new(settings, paths, window, cx)),
-            )
-            .expect("failed to open window");
-            cx.activate(true);
+            );
 
             // Later launches send their paths here; open them and bring the window forward.
             cx.spawn(async move |cx| {
+                let (handle, view) = opening.await.expect("failed to open window");
+                cx.update(|cx| cx.activate(true));
                 loop {
                     while let Ok(paths) = receiver.try_recv() {
                         let view = view.clone();

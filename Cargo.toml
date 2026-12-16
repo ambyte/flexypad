@@ -13,7 +13,7 @@ path = "src/main.rs"
 
 [dependencies]
 # syntect, not tree-sitter: ~200 languages for a few MB instead of tens of MB.
-gpui-kit = { version = "0.12.0", features = ["syntect"] }
+gpui-kit = { version = "~1.0.0", features = ["syntect"] }
 # The syntax collection gpui-kit highlights with, read for the language list. Keep the `fancy` build:
 # `syntect-onig` would switch the whole app to Oniguruma (a C library).
 two-face = { version = "0.5.3", default-features = false, features = ["syntect-fancy"] }
@@ -81,7 +81,7 @@ ai = [
 
 [dev-dependencies]
 # Headless interaction tests for the real settings sheet and its nested model list.
-gpui-kit = { version = "0.12.0", features = ["test-support"] }
+gpui-kit = { version = "~1.0.0", features = ["test-support"] }
 # Scripted completion models for the agent loop tests.
 rig = { version = "0.47", default-features = false, features = ["agent", "test-utils"] }
 

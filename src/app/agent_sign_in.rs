@@ -264,7 +264,7 @@ mod tests {
         cx: &mut TestAppContext,
     ) {
         cx.update(gpui_kit::init);
-        let (handle, host) = cx.update(|cx| {
+        let opening = cx.update(|cx| {
             gpui_kit::open_window(
                 WindowOptions {
                     window_bounds: Some(WindowBounds::Windowed(Bounds::new(
@@ -295,8 +295,8 @@ mod tests {
                     cx.new(|_| Host(form))
                 },
             )
-            .unwrap()
         });
+        let (handle, host) = crate::app::finish_opening_test_window(cx, opening).unwrap();
         cx.update_window(handle, |_, window, cx| {
             window.render_frame(cx);
             assert!(window.find("chatgpt-copy-code").visible());

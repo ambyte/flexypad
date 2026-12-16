@@ -306,10 +306,10 @@ mod tests {
         });
         // Deliberate fixture: exercise the production notification without a real network
         // request, session recovery, or unrelated editor services.
-        let (handle, _view) = cx.update(|cx| {
+        let opening = cx.update(|cx| {
             gpui_kit::open_window(WindowOptions::default(), cx, |_, cx| cx.new(|_| EmptyView))
-                .unwrap()
         });
+        let (handle, _view) = crate::app::finish_opening_test_window(cx, opening).unwrap();
         let url = "https://github.com/ambyte/flexypad/releases/tag/v0.2.0";
         cx.update_window(handle, |_, window, cx| {
             notify_update(
@@ -339,10 +339,10 @@ mod tests {
                 .unwrap();
             assert!(cx.svg_renderer().render_single_frame(&icon, 1.0).is_ok());
         });
-        let (handle, _view) = cx.update(|cx| {
+        let opening = cx.update(|cx| {
             gpui_kit::open_window(WindowOptions::default(), cx, |_, cx| cx.new(|_| EmptyView))
-                .unwrap()
         });
+        let (handle, _view) = crate::app::finish_opening_test_window(cx, opening).unwrap();
         for mode in [ThemeMode::Light, ThemeMode::Dark] {
             cx.update_window(handle, |_, window, cx| {
                 Theme::change(mode, Some(window), cx);

@@ -129,8 +129,9 @@ line, whitespace-delimited word and Unicode-character counts.
 - 🔄 Switch the interface language without restarting through **View → Interface Language**.
   The default follows the system language, falling back to English for unsupported languages.
   Portuguese variants use the Brazilian translation; Chinese variants use Simplified Chinese.
-- ℹ️ Some built-in gpui-kit components fall back to English for French, German, Ukrainian, Polish, Korean,
-  and Spanish; FlexyPad's own menus, dialogs, and messages are translated.
+- ℹ️ Built-in GPUI Kit components also use the Spanish, French, and Ukrainian translations shipped
+  in GPUI Kit 1.0. They fall back to English for German, Polish, and Korean; FlexyPad's own menus,
+  dialogs, and messages are translated in all 12 interface languages.
 
 ## Help and updates
 
@@ -264,7 +265,7 @@ Classic Insert-based clipboard shortcuts are not bound on macOS.
 
 ### 📋 Prerequisites
 
-- **Rust 1.100.1 or newer**, using the stable toolchain, for GPUI Kit 0.12 (with or without AI).
+- **Rust 1.100.1 or newer**, using the stable toolchain, for GPUI Kit 1.0 (with or without AI).
   The project uses Rust edition 2024. Development tests also depend on Rig, even when the application
   is built without its default features.
 - **Windows:** the MSVC Rust toolchain, Visual Studio Build Tools with the C++ workload, and the
@@ -355,13 +356,14 @@ dependency graph, including transitive libraries.
 
 | Library | Version | Used for |
 | --- | --- | --- |
-| [gpui-kit](https://crates.io/crates/gpui-kit) | 0.12 | GPU-accelerated desktop UI, editor, Dock panes, components, Markdown rendering, themes, and diff views |
+| [gpui-kit](https://crates.io/crates/gpui-kit) | ~1.0.0 | GPU-accelerated desktop UI, editor, Dock panes, components, Markdown rendering, themes, and diff views |
 | [two-face](https://crates.io/crates/two-face) | 0.5.3 | Syntax collection used to populate the language list, matching the editor's highlighting collection |
 | [encoding_rs](https://crates.io/crates/encoding_rs) | 0.8 | Encoding and decoding legacy character sets |
 | [chardetng](https://crates.io/crates/chardetng) | 1 | Automatic character-encoding detection |
 | [similar](https://crates.io/crates/similar) | 3 | Line-based differences for file comparison |
 
-Syntax highlighting uses [syntect](https://crates.io/crates/syntect) through gpui-kit, rather than a
+GPUI Kit 1.0 uses official GPUI 0.3.0 as its default backend. Syntax highlighting uses
+[syntect](https://crates.io/crates/syntect) through gpui-kit, rather than a
 direct dependency. The two-face collection uses its pure-Rust fancy-regex backend; tree-sitter and
 the Oniguruma backend are intentionally not enabled.
 

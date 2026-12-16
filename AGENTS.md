@@ -20,14 +20,14 @@ Skills live in `skills/`. Read the relevant `SKILL.md` in full; do not answer fr
 | `gpui-kit-design-guides` | Any visible UI change: layout, spacing, states, or overlays |
 
 The official `gpui-kit` and `gpui-kit-design-guides` skills are vendored copies from
-`longbridge/gpui-kit/skills`. The vendored snapshot is from v0.11.0; check the v0.12.0 source for
+`longbridge/gpui-kit/skills`. The vendored snapshot is from v0.11.0; check the v1.0.0 source for
 API differences. Do not edit the copies; refresh them from upstream. Component pages needed by FlexyPad live in
 `skills/gpui-kit/references/components/` (copies of `https://gpui-kit.com/component/<name>.md`).
 
 ## Stack and versions
 
-- Rust edition 2024; use stable `rustc` >= 1.100.1 for GPUI Kit 0.12 builds, with or without AI.
-  The only direct UI-framework dependency is **`gpui-kit = "0.12.0"`**
+- Rust edition 2024; use stable `rustc` >= 1.100.1 for GPUI Kit 1.0 builds, with or without AI.
+  The only direct UI-framework dependency is **`gpui-kit = "~1.0.0"`**
   (GPUI is available through `use gpui_kit::*;`, components through `gpui_kit::component`).
   Keep the framework's default features enabled to retain Linux X11 support.
 - Highlighting: the **`syntect`** feature (about 200 languages, a few MB). **Do not enable**

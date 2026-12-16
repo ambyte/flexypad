@@ -8,9 +8,9 @@ description: How to build, run, test and verify FlexyPad on Windows - cargo comm
 ## Prerequisites (Windows)
 
 - Rust stable via rustup (MSVC toolchain), Visual Studio Build Tools (C++ workload) and Windows SDK.
-  Use Rust 1.100.1 or newer in both feature configurations. The macros in GPUI Kit 0.12's locked
-  gpui-pre 0.3.15 stack do not compile on Rust 1.97.1. Recheck resolved dependencies when updating
-  this requirement; edition 2024 alone does not determine the minimum compiler version.
+  Use Rust 1.100.1 or newer in both feature configurations. GPUI Kit 1.0 defaults to official
+  GPUI 0.3.0. Recheck resolved dependencies when updating the compiler requirement; edition 2024
+  alone does not determine the minimum compiler version.
 - GPUI on Windows uses DirectX; no extra runtime needed. First build downloads and compiles many crates
   (several minutes); later builds are incremental.
 - If the linker or `fxc.exe`/shader tooling errors appear, install the Windows 10/11 SDK component from the

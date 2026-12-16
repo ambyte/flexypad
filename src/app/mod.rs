@@ -613,3 +613,14 @@ fn dispatch_on_click(
         window.dispatch_action(action.boxed_clone(), cx);
     }
 }
+
+#[cfg(test)]
+fn finish_opening_test_window<T: 'static>(
+    cx: &gpui_kit::TestAppContext,
+    opening: gpui_kit::Task<T>,
+) -> T {
+    use futures::FutureExt as _;
+
+    cx.run_until_parked();
+    opening.now_or_never().expect("test window opening stalled")
+}

@@ -22,16 +22,22 @@ gpui_kit::application()
         cx.set_http_client(std::sync::Arc::new(http::UreqClient::new()));
         actions::bind_keys(cx);
         themes::watch(settings.color_theme.clone(), cx);
-        gpui_kit::open_window(
+        let opening = gpui_kit::open_window(
             WindowOptions { ..TitleBar::window_options() },
             cx,
             move |window, cx| cx.new(|cx| FlexyPad::new(settings, paths, window, cx)),
-        ).expect("failed to open window");
+        );
+        cx.spawn(async move |cx| {
+            let (_handle, _view) = opening.await.expect("failed to open window");
+            cx.update(|cx| cx.activate(true));
+        }).detach();
     });
 ```
 
-This excerpt omits activation, the last-window-closed hook, and the task receiving paths from
-subsequent launches; keep those behaviors when changing bootstrap code. `FlexyPad::new` applies the
+This excerpt omits the last-window-closed hook and the loop receiving paths from subsequent launches.
+The production loop runs in the same foreground task after the window opens. Headless fixtures
+that use `open_window` finish it with `finish_opening_test_window` outside `cx.update`.
+`FlexyPad::new` applies the
 saved theme before creating editors, restores the session, and starts external-file/update checks.
 
 `open_window` mounts `Root`; dialogs, notifications and menus render above the view automatically.

@@ -78,8 +78,10 @@ impl Lang {
             Lang::PtBr => "pt-BR",
             Lang::Ja => "ja",
             Lang::ZhCn => "zh-CN",
-            // gpui-component 0.10 does not ship these translations yet.
-            Lang::En | Lang::Fr | Lang::De | Lang::Uk | Lang::Pl | Lang::Ko | Lang::Es => "en",
+            Lang::Es => "es",
+            Lang::Fr => "fr",
+            Lang::Uk => "uk",
+            Lang::En | Lang::De | Lang::Pl | Lang::Ko => "en",
         }
     }
 
@@ -373,13 +375,13 @@ mod tests {
             (Lang::En, "en"),
             (Lang::Ru, "ru"),
             (Lang::It, "it"),
-            (Lang::Es, "en"),
+            (Lang::Es, "es"),
             (Lang::PtBr, "pt-BR"),
             (Lang::Ja, "ja"),
             (Lang::ZhCn, "zh-CN"),
-            (Lang::Fr, "en"),
+            (Lang::Fr, "fr"),
             (Lang::De, "en"),
-            (Lang::Uk, "en"),
+            (Lang::Uk, "uk"),
             (Lang::Pl, "en"),
             (Lang::Ko, "en"),            
         ] {
