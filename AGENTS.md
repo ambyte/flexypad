@@ -37,8 +37,10 @@ API differences. Do not edit the copies; refresh them from upstream. Component p
   matching gpui-kit: `syntect-onig` would switch the whole app to Oniguruma (a C library).
 - Encodings: `encoding_rs` + `chardetng`. Settings/session serialization: `serde` + `serde_json`.
 - File comparison: `similar` 2 for line-based patches, displayed with gpui-kit's diff components.
-- AI agent (the **`ai`** feature, enabled by default): `rig` 0.46 with `default-features = false`
-  (no CLI launcher), `rmcp` 3.5, and a dedicated Tokio runtime. Check `cargo tree -i tree-sitter`
+- AI agent (the **`ai`** feature, enabled by default): `rig` 0.47 with `default-features = false`
+  (no CLI launcher), `rmcp` 3.15.0, `process-wrap` 11.1.0 for stdio, and a dedicated Tokio runtime.
+  Keep the direct `process-wrap` dependency aligned with `rmcp`'s stdio transport so both use
+  the same `CommandWrap` type. Check `cargo tree -i tree-sitter`
   after dependency changes; the expected result is that no matching package exists.
 - Target platforms: Windows 10/11, macOS, and Linux (x86_64); keep the code cross-platform.
 

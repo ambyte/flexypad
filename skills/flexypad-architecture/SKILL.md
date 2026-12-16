@@ -126,6 +126,8 @@ Rules:
   MCP connection indicators in the settings reuse the runtime's shared hub (not throwaway probes);
   `McpForm` owns the polling task, which stops when the sheet closes. JSON clearing restores an empty
   `mcpServers` object. The provider model catalog uses `UniformListScrollHandle` and virtualized rows.
+  The stdio transport takes the same `process-wrap` `CommandWrap` type that FlexyPad uses to configure
+  process-tree cleanup. On Windows, `CreationFlags` from process-wrap 11 takes the raw `u32` flag bits.
   Retained component state for overlays (`go_to_line_input`, the `CommandState` of each picker) is created
   once in `FlexyPad::new` and reused every time the dialog opens.
   Methods called from another module are `pub(super)`; everything else stays private to its module.

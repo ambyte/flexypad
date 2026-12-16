@@ -391,16 +391,16 @@ These dependencies belong to the optional **ai** feature, enabled by default. A 
 | Library | Version | Used for |
 | --- | --- | --- |
 | [rig](https://crates.io/crates/rig) | 0.47 | Model providers, streaming agent runs, tool calls, and ChatGPT/Codex OAuth integration |
-| [rmcp](https://crates.io/crates/rmcp) | 3.12.0 | MCP client and local-process / Streamable HTTP transports |
+| [rmcp](https://crates.io/crates/rmcp) | 3.15.0 | MCP client and local-process / Streamable HTTP transports |
 | [tokio](https://crates.io/crates/tokio) | 1 | Dedicated asynchronous runtime for AI and MCP work |
-| [process-wrap](https://crates.io/crates/process-wrap) | 10.0.1 | Managing local MCP server processes and their process trees |
+| [process-wrap](https://crates.io/crates/process-wrap) | 11.1.0 | Managing local MCP server processes and their process trees |
 | [http](https://crates.io/crates/http) | 1 | HTTP header types for MCP transport configuration |
 | [regex](https://crates.io/crates/regex) | 1 | Regular-expression searches in the agent's working copy |
 | [keyring-core](https://crates.io/crates/keyring-core) | 1 | Common interface for storing provider credentials |
 | [windows-native-keyring-store](https://crates.io/crates/windows-native-keyring-store) | 1 | Windows Credential Manager backend |
 | [apple-native-keyring-store](https://crates.io/crates/apple-native-keyring-store) | 1 | macOS Keychain backend |
 | [zbus-secret-service-keyring-store](https://crates.io/crates/zbus-secret-service-keyring-store) | 1 | Secret Service backend on Linux and other supported Unix systems |
-| [windows](https://crates.io/crates/windows) | 0.62 | Windows process flags for launching MCP servers without console windows |
+| [windows](https://crates.io/crates/windows) | 0.101 | Windows process flags for launching MCP servers without console windows |
 
 Only the credential backend and system bindings for the target platform are compiled. Rig's default
 features are disabled: FlexyPad integrates the agent directly rather than using a separate CLI launcher.

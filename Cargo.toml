@@ -43,12 +43,11 @@ crc32fast = "1"
 chrono = { version = "0.4", default-features = false, features = ["clock"] }
 # AI agent: rig without its default features (no CLI launcher, no derive macros).
 rig = { version = "0.47", default-features = false, features = ["agent", "reqwest", "rustls", "rmcp"], optional = true }
-# rmcp 3.12.1 and later require process-wrap 11 for stdio.
-rmcp = { version = "=3.12.0", features = ["client", "transport-child-process", "transport-streamable-http-client-reqwest"], optional = true }
+rmcp = { version = "=3.15.0", features = ["client", "transport-child-process", "transport-streamable-http-client-reqwest"], optional = true }
 tokio = { version = "1", features = ["rt-multi-thread", "process", "sync", "time"], optional = true }
 keyring-core = { version = "1", optional = true }
 # Process tree control for stdio MCP servers (the version rmcp uses).
-process-wrap = { version = "=10.0.1", features = ["tokio1"], optional = true }
+process-wrap = { version = "=11.1.0", features = ["tokio1"], optional = true }
 # Header types of the MCP HTTP transport.
 http = { version = "1", optional = true }
 # Unicode-aware editor and agent search (already in the dependency tree).
@@ -57,7 +56,7 @@ regex = "1"
 [target.'cfg(target_os = "windows")'.dependencies]
 windows-native-keyring-store = { version = "1", optional = true }
 # `CREATE_NO_WINDOW` for MCP servers; the version process-wrap uses.
-windows = { version = "0.62", features = ["Win32_System_Threading"], optional = true }
+windows = { version = "0.101", features = ["Win32_System_Threading"], optional = true }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 apple-native-keyring-store = { version = "1", features = ["keychain"], optional = true }
