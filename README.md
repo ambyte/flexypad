@@ -356,10 +356,10 @@ dependency graph, including transitive libraries.
 | Library | Version | Used for |
 | --- | --- | --- |
 | [gpui-kit](https://crates.io/crates/gpui-kit) | 0.12 | GPU-accelerated desktop UI, editor, Dock panes, components, Markdown rendering, themes, and diff views |
-| [two-face](https://crates.io/crates/two-face) | 0.4.5 | Syntax collection used to populate the language list, matching the editor's highlighting collection |
+| [two-face](https://crates.io/crates/two-face) | 0.5.3 | Syntax collection used to populate the language list, matching the editor's highlighting collection |
 | [encoding_rs](https://crates.io/crates/encoding_rs) | 0.8 | Encoding and decoding legacy character sets |
-| [chardetng](https://crates.io/crates/chardetng) | 0.1 | Automatic character-encoding detection |
-| [similar](https://crates.io/crates/similar) | 2 | Line-based differences for file comparison |
+| [chardetng](https://crates.io/crates/chardetng) | 1 | Automatic character-encoding detection |
+| [similar](https://crates.io/crates/similar) | 3 | Line-based differences for file comparison |
 
 Syntax highlighting uses [syntect](https://crates.io/crates/syntect) through gpui-kit, rather than a
 direct dependency. The two-face collection uses its pure-Rust fancy-regex backend; tree-sitter and
@@ -370,7 +370,7 @@ the Oniguruma backend are intentionally not enabled.
 | Library | Version | Used for |
 | --- | --- | --- |
 | [serde](https://crates.io/crates/serde) / [serde_json](https://crates.io/crates/serde_json) | 1 / 1 | Serialization of settings, sessions, and AI/MCP configuration |
-| [dirs](https://crates.io/crates/dirs) | 6 | Platform-specific configuration and document directories |
+| [dirs](https://crates.io/crates/dirs) | 7 | Platform-specific configuration and document directories |
 | [ureq](https://crates.io/crates/ureq) | 3 | HTTP client for remote Markdown images and GitHub update checks |
 | [data-url](https://crates.io/crates/data-url) | 0.3 | Decoding embedded image data URLs |
 | [sys-locale](https://crates.io/crates/sys-locale) | 0.3 | Detecting the system interface language |
@@ -378,8 +378,8 @@ the Oniguruma backend are intentionally not enabled.
 | [anyhow](https://crates.io/crates/anyhow) | 1 | Application-level error handling |
 | [semver](https://crates.io/crates/semver) | 1 | Comparing installed and published release versions |
 | [heck](https://crates.io/crates/heck) | 0.5 | Unicode-aware title and identifier naming styles |
-| [rand](https://crates.io/crates/rand) | 0.9 | Shuffling document lines |
-| [md-5](https://crates.io/crates/md-5), [sha1](https://crates.io/crates/sha1), [sha2](https://crates.io/crates/sha2) | 0.10 | Streaming MD5, SHA-1 and SHA-256 hashes |
+| [rand](https://crates.io/crates/rand) | 0.10 | Shuffling document lines |
+| [md-5](https://crates.io/crates/md-5), [sha1](https://crates.io/crates/sha1), [sha2](https://crates.io/crates/sha2) | 0.11 | Streaming MD5, SHA-1 and SHA-256 hashes |
 | [crc32fast](https://crates.io/crates/crc32fast) | 1 | Streaming CRC32 checksums |
 | [chrono](https://crates.io/crates/chrono) | 0.4 | Local timestamps in document properties |
 
@@ -390,10 +390,10 @@ These dependencies belong to the optional **ai** feature, enabled by default. A 
 
 | Library | Version | Used for |
 | --- | --- | --- |
-| [rig](https://crates.io/crates/rig) | 0.46 | Model providers, streaming agent runs, tool calls, and ChatGPT/Codex OAuth integration |
-| [rmcp](https://crates.io/crates/rmcp) | 3.5 | MCP client and local-process / Streamable HTTP transports |
+| [rig](https://crates.io/crates/rig) | 0.47 | Model providers, streaming agent runs, tool calls, and ChatGPT/Codex OAuth integration |
+| [rmcp](https://crates.io/crates/rmcp) | 3.12.0 | MCP client and local-process / Streamable HTTP transports |
 | [tokio](https://crates.io/crates/tokio) | 1 | Dedicated asynchronous runtime for AI and MCP work |
-| [process-wrap](https://crates.io/crates/process-wrap) | 10 | Managing local MCP server processes and their process trees |
+| [process-wrap](https://crates.io/crates/process-wrap) | 10.0.1 | Managing local MCP server processes and their process trees |
 | [http](https://crates.io/crates/http) | 1 | HTTP header types for MCP transport configuration |
 | [regex](https://crates.io/crates/regex) | 1 | Regular-expression searches in the agent's working copy |
 | [keyring-core](https://crates.io/crates/keyring-core) | 1 | Common interface for storing provider credentials |

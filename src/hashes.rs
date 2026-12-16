@@ -8,6 +8,14 @@ use serde::Deserialize;
 use sha1::Sha1;
 use sha2::{Digest as _, Sha256};
 
+fn hex_digest(bytes: impl AsRef<[u8]>) -> String {
+    bytes
+        .as_ref()
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect()
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
 pub enum Algorithm {
     Md5,
@@ -64,9 +72,9 @@ pub fn reader(mut input: impl Read, algorithm: Algorithm) -> io::Result<String> 
         }
     }
     Ok(match state {
-        State::Md5(hash) => format!("{:x}", hash.finalize()),
-        State::Sha1(hash) => format!("{:x}", hash.finalize()),
-        State::Sha256(hash) => format!("{:x}", hash.finalize()),
+        State::Md5(hash) => hex_digest(hash.finalize()),
+        State::Sha1(hash) => hex_digest(hash.finalize()),
+        State::Sha256(hash) => hex_digest(hash.finalize()),
         State::Crc32(hash) => format!("{:08x}", hash.finalize()),
     })
 }
@@ -105,7 +113,7 @@ mod tests {
         let bytes = vec![0xff; 200_000];
         assert_eq!(
             reader(&bytes[..], Algorithm::Sha256).unwrap(),
-            format!("{:x}", Sha256::digest(&bytes))
+            hex_digest(Sha256::digest(&bytes))
         );
         assert_ne!(
             reader(&b"a\r\n"[..], Algorithm::Md5).unwrap(),

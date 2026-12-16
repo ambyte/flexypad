@@ -16,12 +16,12 @@ path = "src/main.rs"
 gpui-kit = { version = "0.12.0", features = ["syntect"] }
 # The syntax collection gpui-kit highlights with, read for the language list. Keep the `fancy` build:
 # `syntect-onig` would switch the whole app to Oniguruma (a C library).
-two-face = { version = "0.4.5", default-features = false, features = ["syntect-fancy"] }
+two-face = { version = "0.5.3", default-features = false, features = ["syntect-fancy"] }
 encoding_rs = "0.8"
-chardetng = "0.1"
+chardetng = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-dirs = "6"
+dirs = "7"
 # Remote Markdown images and GitHub updates; rustls/ring are already in the dependency tree.
 ureq = "3"
 futures = "0.3"
@@ -29,25 +29,26 @@ anyhow = "1"
 # Compare GitHub release tags using semantic version precedence.
 semver = "1"
 # Line diff behind the file comparison tab (already in the dependency tree via gpui-kit).
-similar = "2"
+similar = "3"
 data-url = "0.3"
 # OS interface language for the "system default" choice (already in the dependency tree).
 sys-locale = "0.3"
 # Small, pure-Rust document tools (no syntax-tree or native crypto dependencies).
 heck = "0.5"
-rand = "0.9"
-md-5 = "0.10"
-sha1 = "0.10"
-sha2 = "0.10"
+rand = "0.10"
+md-5 = "0.11"
+sha1 = "0.11"
+sha2 = "0.11"
 crc32fast = "1"
 chrono = { version = "0.4", default-features = false, features = ["clock"] }
 # AI agent: rig without its default features (no CLI launcher, no derive macros).
-rig = { version = "0.46", default-features = false, features = ["agent", "reqwest", "rustls", "rmcp"], optional = true }
-rmcp = { version = "3.5", features = ["client", "transport-child-process", "transport-streamable-http-client-reqwest"], optional = true }
+rig = { version = "0.47", default-features = false, features = ["agent", "reqwest", "rustls", "rmcp"], optional = true }
+# rmcp 3.12.1 and later require process-wrap 11 for stdio.
+rmcp = { version = "=3.12.0", features = ["client", "transport-child-process", "transport-streamable-http-client-reqwest"], optional = true }
 tokio = { version = "1", features = ["rt-multi-thread", "process", "sync", "time"], optional = true }
 keyring-core = { version = "1", optional = true }
 # Process tree control for stdio MCP servers (the version rmcp uses).
-process-wrap = { version = "10", features = ["tokio1"], optional = true }
+process-wrap = { version = "=10.0.1", features = ["tokio1"], optional = true }
 # Header types of the MCP HTTP transport.
 http = { version = "1", optional = true }
 # Unicode-aware editor and agent search (already in the dependency tree).
@@ -83,7 +84,7 @@ ai = [
 # Headless interaction tests for the real settings sheet and its nested model list.
 gpui-kit = { version = "0.12.0", features = ["test-support"] }
 # Scripted completion models for the agent loop tests.
-rig = { version = "0.46", default-features = false, features = ["agent", "test-utils"] }
+rig = { version = "0.47", default-features = false, features = ["agent", "test-utils"] }
 
 [build-dependencies]
 embed-resource = "3"

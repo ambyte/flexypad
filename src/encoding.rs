@@ -5,7 +5,7 @@
 use crate::i18n::tr;
 use std::borrow::Cow;
 
-use chardetng::EncodingDetector;
+use chardetng::{EncodingDetector, Iso2022JpDetection, Utf8Detection};
 use encoding_rs::Encoding;
 use serde::{Deserialize, Serialize};
 
@@ -213,9 +213,9 @@ pub fn detect_and_decode(bytes: Vec<u8>) -> Result<Decoded, DecodeError> {
 
 fn guess_legacy(bytes: &[u8]) -> TextEncoding {
     let sample = &bytes[..bytes.len().min(DETECT_SAMPLE_LEN)];
-    let mut detector = EncodingDetector::new();
+    let mut detector = EncodingDetector::new(Iso2022JpDetection::Deny);
     detector.feed(sample, sample.len() == bytes.len());
-    TextEncoding::from_codec(detector.guess(None, true))
+    TextEncoding::from_codec(detector.guess(None, Utf8Detection::Allow))
 }
 
 /// Decode `bytes` as `encoding`. Invalid sequences become U+FFFD.

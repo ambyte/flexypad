@@ -32,7 +32,12 @@ impl Language {
 
     /// The token passed to `EditorState::language` / `set_highlighter`.
     pub fn highlighter(&self) -> &'static str {
-        if *self == CADDYFILE { "nginx" } else { self.id }
+        match self.id {
+            "caddyfile" => "nginx",
+            "hosts" | "known hosts" => "ini",
+            "lean" => "lean 4",
+            _ => self.id,
+        }
     }
 
     /// Display name; every language but plain text is named the same in all interface languages.
@@ -51,11 +56,20 @@ impl Language {
         menu.iter()
             .copied()
             .find(|language| language.id == id)
+            .or_else(|| legacy_language(id))
             .or_else(|| by_extension(&id.to_lowercase()))
             .or_else(|| {
                 menu.iter()
                     .copied()
                     .find(|language| language.label.eq_ignore_ascii_case(id))
+            })
+            // Keep session entries and comment styles from older syntax packs readable when a
+            // grammar was renamed or removed from the bundled two-face collection.
+            .or_else(|| {
+                (!id.is_empty()).then(|| Language {
+                    id: leak(id.to_owned()),
+                    label: leak(id.to_owned()),
+                })
             })
     }
 
@@ -63,6 +77,19 @@ impl Language {
     pub fn all() -> &'static [Language] {
         &CATALOG.menu
     }
+}
+
+fn legacy_language(id: &str) -> Option<Language> {
+    let (legacy_id, label) = match id {
+        "hosts" => ("hosts", "Hosts"),
+        "known hosts" => ("known hosts", "Known Hosts"),
+        "lean" => ("lean", "Lean"),
+        _ => return None,
+    };
+    Some(Language {
+        id: legacy_id,
+        label,
+    })
 }
 
 /// Short ids of the earlier hand-written list. Sessions store them and `comment.rs` / `format.rs` match

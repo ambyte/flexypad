@@ -6,14 +6,9 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 use futures::channel::mpsc;
 use rig::error::BoxError;
-use rig::http_client::{
-    self, Bytes, DynHttpClient, HttpClientExt, LazyBody, MultipartForm, Request, Response,
-    StreamingResponse,
-};
-use rig::providers::chatgpt::auth::{
-    AuthSource, Authenticator, DeviceCodeHandler, MemoryTokenStore, SignInMethod, SignInPrompt,
-    StoreLock, TokenStore,
-};
+use rig::http_client::{self, Bytes, DynHttpClient, HttpClientExt, LazyBody, MultipartForm, Request, Response, StreamingResponse};
+use rig::providers::auth::{DeviceCodeHandler, MemoryTokenStore, StoreLock, TokenStore};
+use rig::providers::chatgpt::auth::{AuthSource, Authenticator, SignInMethod, SignInPrompt};
 use rig::wasm_compat::WasmBoxedFuture;
 
 use super::config::ProviderEntry;
@@ -268,10 +263,10 @@ async fn load_catalog(http: &impl HttpClientExt) -> Result<Vec<String>, String> 
         http::header::USER_AGENT,
         concat!("FlexyPad/", env!("CARGO_PKG_VERSION")),
     )
-    .body(http_client::NoBody)
+        .body(Bytes::new())
     .map_err(|error| error.to_string())?;
     let response = http
-        .send::<_, Vec<u8>>(request)
+        .send(request)
         .await
         .map_err(|error| error.to_string())?;
     if !response.status().is_success() {
@@ -366,7 +361,7 @@ impl SignedInHttp {
                 "/backend-api/codex/models" | "/backend-api/codex/responses"
             )
         {
-            return Err(http_client::Error::instance(std::io::Error::other(
+            return Err(http_client::Error::permanent(std::io::Error::other(
                 "invalid ChatGPT endpoint",
             )));
         }
@@ -374,9 +369,11 @@ impl SignedInHttp {
             .auth
             .auth_context(&self.inner)
             .await
-            .map_err(http_client::Error::instance)?;
+            .map_err(http_client::Error::permanent)?;
         let mut authorization: http::HeaderValue =
-            format!("Bearer {}", context.api_key.expose()).parse()?;
+            format!("Bearer {}", context.api_key.expose())
+                .parse()
+                .map_err(http_client::Error::permanent)?;
         authorization.set_sensitive(true);
         request
             .headers_mut()
@@ -384,32 +381,30 @@ impl SignedInHttp {
         if let Some(account) = context.account_id {
             request
                 .headers_mut()
-                .insert("chatgpt-account-id", account.parse()?);
+                .insert(
+                    "chatgpt-account-id",
+                    account
+                        .parse()
+                        .map_err(http_client::Error::permanent)?,
+                );
         }
         Ok(request)
     }
 }
 
 impl HttpClientExt for SignedInHttp {
-    fn send<T, U>(
+    fn send(
         &self,
-        request: Request<T>,
-    ) -> impl Future<Output = http_client::Result<Response<LazyBody<U>>>> + Send + 'static
-    where
-        T: Into<Bytes> + Send,
-        U: From<Bytes> + Send + 'static,
-    {
-        let (this, request) = (self.clone(), request.map(Into::into));
+        request: Request<Bytes>,
+    ) -> impl Future<Output = http_client::Result<Response<LazyBody>>> + Send + 'static {
+        let this = self.clone();
         async move { this.inner.send(this.authorize(request).await?).await }
     }
 
-    fn send_multipart<U>(
+    fn send_multipart(
         &self,
         request: Request<MultipartForm>,
-    ) -> impl Future<Output = http_client::Result<Response<LazyBody<U>>>> + Send + 'static
-    where
-        U: From<Bytes> + Send + 'static,
-    {
+    ) -> impl Future<Output = http_client::Result<Response<LazyBody>>> + Send + 'static {
         let this = self.clone();
         async move {
             this.inner
@@ -418,10 +413,7 @@ impl HttpClientExt for SignedInHttp {
         }
     }
 
-    async fn send_streaming<T>(&self, request: Request<T>) -> http_client::Result<StreamingResponse>
-    where
-        T: Into<Bytes> + Send,
-    {
+    async fn send_streaming(&self, request: Request<Bytes>) -> http_client::Result<StreamingResponse> {
         self.inner
             .send_streaming(self.authorize(request).await?)
             .await
@@ -555,7 +547,10 @@ mod tests {
             assert_eq!(request.headers()["authorization"], "Bearer test-access");
             assert!(request.headers()["authorization"].is_sensitive());
             assert_eq!(request.headers()["chatgpt-account-id"], "account-1");
-            let response = signed.send::<_, Vec<u8>>(request).await.unwrap();
+            let response = signed
+                .send(request.map(|body| Bytes::from(body.as_bytes())))
+                .await
+                .unwrap();
             response.into_body().await.unwrap();
             assert_eq!(http.requests().len(), 1);
         });
