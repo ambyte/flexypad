@@ -1,5 +1,5 @@
 //! Editor decorations of the active document: scroll-bar marks for search matches and
-//! for repeats of the word under the caret, plus the in-text fill of those repeats and the
+//! for repeats of the selected text, plus the in-text fill of those repeats and the
 //! frame around the bracket at the caret and its partner.
 
 use std::ops::Range;
@@ -47,7 +47,7 @@ impl FlexyPad {
         }
         let brackets = matching_brackets(state.text(), key.selection.clone());
         document.marks_key = Some(key);
-        let color = cx.theme().ring.opacity(0.9);
+        let color = cx.theme().ring.opacity(0.6);
         document.bracket_marks.set(
             brackets
                 .into_iter()
@@ -99,22 +99,21 @@ impl FlexyPad {
             }
         }
         let mut fills = Vec::new();
-        if state.text().len() <= marks::MAX_SCAN_BYTES {
+        let selection = state.selected_range();
+        if !selection.is_empty() && state.text().len() <= marks::MAX_SCAN_BYTES {
             // Transient copy for the scan only; dropped at the end of this function.
             let text = state.text().to_string();
-            if let Some(target) = marks::target_range(&text, state.selected_range()) {
-                for range in marks::occurrences(&text, target) {
-                    marks.push(
-                        OverviewRulerDecoration::new(range.clone())
-                            .with_lane(OverviewRulerLane::Right)
-                            .with_color(word_color.opacity(0.8)),
-                    );
-                    fills.push(
-                        RangeDecoration::new(range)
-                            .with_style(RangeDecorationStyle::Fill)
-                            .with_color(word_color.opacity(0.22)),
-                    );
-                }
+            for range in marks::selection_occurrences(&text, selection) {
+                marks.push(
+                    OverviewRulerDecoration::new(range.clone())
+                        .with_lane(OverviewRulerLane::Right)
+                        .with_color(word_color.opacity(0.8)),
+                );
+                fills.push(
+                    RangeDecoration::new(range)
+                        .with_style(RangeDecorationStyle::Fill)
+                        .with_color(word_color.opacity(0.22)),
+                );
             }
         }
         ruler.set(marks, cx);

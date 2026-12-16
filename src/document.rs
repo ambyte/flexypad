@@ -149,9 +149,9 @@ pub struct Document {
     /// Disk modification time the user was already asked about; prevents repeated prompts.
     pub prompted_modified: Option<SystemTime>,
     pub editor: Entity<EditorState>,
-    /// Scroll-bar marks: search matches (center lane) and repeats of the word under the caret.
+    /// Scroll-bar marks: search matches (center lane) and repeats of the selected text.
     pub ruler: OverviewRulerDecorationCollection,
-    /// In-text fill for repeats of the word under the caret.
+    /// In-text fill for repeats of the selected text.
     pub word_fill: RangeDecorationCollection,
     /// Frame around the bracket at the caret and the bracket that balances it.
     pub bracket_marks: RangeDecorationCollection,

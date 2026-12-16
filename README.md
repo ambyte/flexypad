@@ -80,8 +80,10 @@ Windows-specific prerequisites; other platforms also require GPUI's native build
 - 🪄 **Formatting** for JSON, XML, HTML, Caddyfile, and YAML. Caddyfile formatting follows the style of
   the Caddy formatter; YAML formatting uses two-space indentation while preserving comments and block text.
 - 💬 **Toggle comments** for most highlighted languages that support comments.
-- 🎯 **Word-occurrence and matching-bracket highlighting**, with word occurrences and search matches
-  marked on the scrollbar.
+- 🎯 **Selected-text and matching-bracket highlighting.** Repeated text is highlighted only when you
+  select it. For one or two characters, both the selection and its matches must be standalone
+  (no adjacent letters, digits, or underscores). Selections of three or more characters also match
+  inside words. Selection matches and Find results are marked on the scrollbar.
 - ⚖️ **File comparison** in a separate tab: compare the current document with its left neighbor in the same pane or with
   its saved version on disk, using side-by-side or unified views.
 - 📐 Word wrap, line numbers, visible whitespace, and zoom controls.

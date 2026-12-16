@@ -88,8 +88,10 @@ Read `gpui-kit-design-guides` first; it governs spacing, hierarchy, states and c
   tab is read-only, snapshot-based, never saved/restored, and has split/unified, context expansion,
   and next/previous-change controls. Split mode wraps long lines; unified mode follows word wrap.
 - Scroll-bar marks (overview ruler, `marks.rs`): search matches in the center lane (theme `warning`), repeats
-  of the word under the caret / selection in the right lane (theme `primary`) plus a faint fill in the text.
-  Whole words only, at least 2 hits, files up to 4 MiB, debounced 150 ms.
+  of the selected text in the right lane (theme `primary`) plus a faint fill in the text.
+  A one- or two-character selection and each of its matches must be standalone (no adjacent letters,
+  digits, or underscores); longer selections also match within words. At least 2 hits, files up to
+  4 MiB, debounced 150 ms.
 - Saved-file line markers use a narrow gutter strip in the style of Notepad++ Change History.
   A single theme `warning` color marks all unsaved changes: vertical bars for added or edited
   rows and a short boundary stroke at the deletion offset. The strip stays the same width

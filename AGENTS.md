@@ -73,7 +73,7 @@ src/
     pickers.rs     searchable Command palettes for status-bar language and encoding choices
     search.rs      custom Unicode find/replace panel, background scans and undoable replacement
     view_options.rs theme, zoom, wrapping, line numbers, whitespace, sidebar
-    decorations.rs scroll-bar marks, word-under-caret and matching-bracket highlighting
+    decorations.rs scroll-bar marks, selection-match and matching-bracket highlighting
     line_changes.rs debounced saved-file diff and line-number gutter markers
     content.rs     editor/context menu and Markdown preview/link navigation
     compare.rs     comparison workflows and tabs, diff mode, context, change navigation
@@ -118,7 +118,7 @@ src/
   language.rs    two-face language list (shared with gpui-kit); file name -> highlighting language
   links.rs       link/path under cursor and URL resolution relative to the document (pure logic)
   markdown.rs    preview image sources: data:, http(s), document-relative paths
-  marks.rs       occurrences of the word under the caret (pure decoration logic)
+  marks.rs       selection highlighting and Select All Occurrences matching (pure logic)
   search.rs      pure Unicode literal/regex search, whole-word boundaries and replacements
   session.rs     hot exit: session and unsaved-document backups
   session/dock.rs defensive optional Dock-layout validation and document-ID filtering
