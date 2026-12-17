@@ -14,6 +14,16 @@ PrivilegesRequired=lowest
 CloseApplications=yes
 RestartApplications=no
 WizardStyle=modern
+ChangesAssociations=yes
+
+[Tasks]
+Name: "explorercontextmenu"; Description: "Add Open with FlexyPad to the File Explorer context menu"
+
+[Registry]
+Root: HKCU; Subkey: "Software\Classes\*\shell\FlexyPad"; Flags: deletekey dontcreatekey; Tasks: not explorercontextmenu
+Root: HKCU; Subkey: "Software\Classes\*\shell\FlexyPad"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Open with FlexyPad"; Flags: uninsdeletekey; Tasks: explorercontextmenu
+Root: HKCU; Subkey: "Software\Classes\*\shell\FlexyPad"; ValueType: string; ValueName: "Icon"; ValueData: """{app}\FlexyPad.exe"",0"; Tasks: explorercontextmenu
+Root: HKCU; Subkey: "Software\Classes\*\shell\FlexyPad\command"; ValueType: string; ValueData: """{app}\FlexyPad.exe"" ""%1"""; Tasks: explorercontextmenu
 
 [Files]
 Source: "{#AppBinary}"; DestDir: "{app}"; Flags: ignoreversion
