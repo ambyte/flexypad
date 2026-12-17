@@ -1,68 +1,88 @@
-//! Single-instance guard: the first process listens on a loopback port, later
-//! launches forward their file arguments to it and exit.
+//! Single-instance activation and file forwarding over local IPC.
 
-use std::io::{BufRead, BufReader, Write};
-use std::net::{Ipv4Addr, SocketAddr, TcpListener, TcpStream};
+mod endpoint;
+mod protocol;
+
+use std::ffi::OsString;
+use std::io;
 use std::path::PathBuf;
-use std::sync::mpsc::{Receiver, channel};
-use std::time::Duration;
+use std::sync::mpsc::{Receiver, sync_channel};
+use std::thread;
+use std::time::{Duration, Instant};
 
-/// Fixed loopback port used as the instance lock.
-const PORT: u16 = 47613;
+use interprocess::ConnectWaitMode;
+use interprocess::local_socket::ConnectOptions;
+
+const STARTUP_TIMEOUT: Duration = Duration::from_secs(3);
 
 pub enum Instance {
-    /// This process is the primary one; paths from other launches arrive here.
     Primary(Receiver<Vec<PathBuf>>),
-    /// Another instance is running and has been handed our paths.
     Forwarded,
 }
 
-fn address() -> SocketAddr {
-    SocketAddr::from((Ipv4Addr::LOCALHOST, PORT))
+pub fn launch_paths(args: impl IntoIterator<Item = OsString>) -> io::Result<Vec<PathBuf>> {
+    let mut paths = Vec::new();
+    let mut options = true;
+    for arg in args {
+        if options && arg == "--" {
+            options = false;
+        } else if arg.is_empty() || (options && arg.as_encoded_bytes().starts_with(b"-")) {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "expected a file path (use -- before paths beginning with a dash)",
+            ));
+        } else {
+            paths.push(std::path::absolute(arg)?);
+        }
+    }
+    Ok(paths)
 }
 
-/// Becomes the primary instance or forwards `paths` to the running one.
-pub fn acquire(paths: &[PathBuf]) -> Instance {
-    match TcpListener::bind(address()) {
-        Ok(listener) => {
-            let (sender, receiver) = channel();
-            std::thread::spawn(move || {
-                for stream in listener.incoming().flatten() {
-                    let _ = stream.set_read_timeout(Some(Duration::from_secs(2)));
-                    let paths: Vec<PathBuf> = BufReader::new(stream)
-                        .lines()
-                        .map_while(Result::ok)
-                        .filter(|line| !line.is_empty())
-                        .map(PathBuf::from)
-                        .collect();
-                    if sender.send(paths).is_err() {
-                        break;
-                    }
-                }
-            });
-            Instance::Primary(receiver)
+pub fn acquire(paths: &[PathBuf]) -> io::Result<Instance> {
+    let endpoint = endpoint::Endpoint::new()?;
+    let deadline = Instant::now() + STARTUP_TIMEOUT;
+    loop {
+        let listen_error = match endpoint.listen() {
+            Ok(server) => {
+                let (sender, receiver) = sync_channel(32);
+                thread::Builder::new()
+                    .name("flexypad-ipc".into())
+                    .spawn(move || {
+                        server.run(sender);
+                    })?;
+                return Ok(Instance::Primary(receiver));
+            }
+            Err(error) => error,
+        };
+
+        match ConnectOptions::new()
+            .name(endpoint.name()?)
+            .wait_mode(ConnectWaitMode::Timeout(Duration::from_millis(50)))
+            .connect_sync()
+        {
+            Ok(stream) => {
+                // Once connected, do not resend a request whose ACK might have been lost.
+                protocol::forward(stream, paths)?;
+                return Ok(Instance::Forwarded);
+            }
+            Err(_) if Instant::now() < deadline => thread::sleep(Duration::from_millis(25)),
+            Err(_) => return Err(listen_error),
         }
-        Err(_) => match forward(paths) {
-            true => Instance::Forwarded,
-            // Port is taken by something else: run as a normal instance.
-            false => Instance::Primary(channel().1),
-        },
     }
 }
 
-fn forward(paths: &[PathBuf]) -> bool {
-    let Ok(mut stream) = TcpStream::connect_timeout(&address(), Duration::from_secs(1)) else {
-        return false;
-    };
-    let mut message = String::new();
-    for path in paths {
-        let absolute = std::path::absolute(path).unwrap_or_else(|_| path.clone());
-        let text = absolute.to_string_lossy();
-        // A path cannot contain a newline in practice; skip it if it does.
-        if !text.contains('\n') {
-            message.push_str(&text);
-            message.push('\n');
-        }
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn launch_paths_distinguish_options_from_files() {
+        assert!(launch_paths(["--foreign-option".into(), "value".into()]).is_err());
+        assert!(launch_paths([]).unwrap().is_empty());
+        let paths =
+            launch_paths(["two words.txt".into(), "--".into(), "-notes.txt".into()]).unwrap();
+        assert!(paths.iter().all(|path| path.is_absolute()));
+        assert!(paths[0].ends_with("two words.txt"));
+        assert!(paths[1].ends_with("-notes.txt"));
     }
-    stream.write_all(message.as_bytes()).is_ok()
 }

@@ -114,6 +114,11 @@ use the resolved bindings from Help on macOS and with non-US keyboard layouts.
     environment/header values remain plaintext by design. Use test accounts/servers, not real secrets.
 21. Help shortcuts/About, startup/manual update checks, silent startup network failures, and browser-only
     update navigation. No downloads or installation should occur.
+22. Launch again without arguments and with multiple file paths (including relative paths from a
+    different working directory and names containing spaces). Verify that only one instance remains,
+    the existing window activates, and malformed or foreign IPC messages neither open files nor
+    trigger notifications. On Unix, verify that restarting after an abnormal termination recovers
+    the stale socket under the instance lock.
 
 ## Definition of done
 

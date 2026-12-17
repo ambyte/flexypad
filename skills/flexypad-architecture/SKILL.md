@@ -35,6 +35,10 @@ gpui_kit::application()
 ```
 
 This excerpt omits the last-window-closed hook and the loop receiving paths from subsequent launches.
+`instance.rs` uses local IPC only: a user/session-scoped named pipe on Windows and a Unix socket in
+a private directory guarded by an OS file lock on Unix. The versioned protocol validates a whole
+request before enqueueing it and acknowledges it only after enqueueing. CLI paths are resolved in
+the launching process (`--` ends options), and only validated requests reach the existing window.
 The production loop runs in the same foreground task after the window opens. Headless fixtures
 that use `open_window` finish it with `finish_opening_test_window` outside `cx.update`.
 `FlexyPad::new` applies the

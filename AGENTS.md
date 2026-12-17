@@ -36,6 +36,8 @@ API differences. Do not edit the copies; refresh them from upstream. Component p
   `two-face` is a direct dependency only for the language list and must use `syntect-fancy`,
   matching gpui-kit: `syntect-onig` would switch the whole app to Oniguruma (a C library).
 - Encodings: `encoding_rs` + `chardetng`. Settings/session serialization: `serde` + `serde_json`.
+- Single-instance IPC: `interprocess` with platform-specific user identification and access controls;
+  this works independently of the `ai` feature and must not expose a TCP listening port.
 - File comparison: `similar` 2 for line-based patches, displayed with gpui-kit's diff components.
 - AI agent (the **`ai`** feature, enabled by default): `rig` 0.47 with `default-features = false`
   (no CLI launcher), `rmcp` 3.15.0, `process-wrap` 11.1.0 for stdio, and a dedicated Tokio runtime.
@@ -114,7 +116,8 @@ src/
   http.rs        ureq-backed GPUI HTTP client for remote Markdown-preview images
   i18n.rs        UiLanguage, tr(), t!, embedded locales/*.json, live language switching
   indent.rs      Shift+Tab removes even a partial indent (the editor handles full indent stops)
-  instance.rs    single instance: subsequent launches forward paths to the existing window
+  instance.rs    single instance: private local IPC; validated activation/file requests
+  instance/      Windows named pipe, Unix socket and lock, versioned launch protocol
   language.rs    two-face language list (shared with gpui-kit); file name -> highlighting language
   links.rs       link/path under cursor and URL resolution relative to the document (pure logic)
   markdown.rs    preview image sources: data:, http(s), document-relative paths

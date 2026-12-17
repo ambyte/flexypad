@@ -22,7 +22,9 @@ Windows-specific prerequisites; other platforms also require GPUI's native build
 ### 📂 Files, tabs, and groups
 
 - 📄 **Open multiple files** from the file dialog, by dropping them onto the window, or through command-line
-  arguments. Launching FlexyPad again passes file paths to the existing instance instead of opening another window.
+  arguments. Launching FlexyPad again activates the existing window and opens any supplied files.
+  Launch requests use private local IPC (a named pipe on Windows, a Unix-domain socket on macOS and Linux),
+  with no TCP listening port. Unrecognized or malformed IPC requests are ignored.
 - 📌 **Reorder and pin tabs**, with either a scrollable single-row tab bar or multiple rows.
   Pinned tabs are protected from bulk-close operations and require confirmation when closed individually.
 - 🗂️ **Organize tabs into named, colored groups.** Collapse or expand groups, move tabs between them,
@@ -292,6 +294,11 @@ The Windows release executable is [`target/release/FlexyPad.exe`](target/release
 The first GPUI build can take around 10 minutes, depending on hardware and caches;
 subsequent builds are incremental. Use release builds when evaluating speed or memory usage.
 
+Command-line arguments are file paths. Quote paths containing spaces; relative paths are resolved
+against the launching process's working directory. Unknown options are rejected. Use `--` before
+a filename beginning with a dash, for example `FlexyPad.exe -- -notes.txt` on Windows.
+With no file arguments, a subsequent launch simply activates the running window.
+
 ### ✅ Development checks
 
 ```sh
@@ -309,7 +316,7 @@ cargo clippy --all-targets -- --deny warnings
 cargo clippy --no-default-features --all-targets -- --deny warnings
 ```
 
-Tests cover text/file helpers, formatting, session handling, AI working-copy logic and agent behavior,
+Tests cover text/file helpers, formatting, session handling, single-instance IPC, AI working-copy logic and agent behavior,
 and headless UI interactions. Pane tests exercise native drag/drop, keyboard splits and focus,
 preservation of editor identity and undo history, Save routing, canceled close, group/pin transfers,
 multi-row width calculation, and recovery with valid or broken layouts. Test builds isolate configuration
@@ -375,6 +382,9 @@ the Oniguruma backend are intentionally not enabled.
 | --- | --- | --- |
 | [serde](https://crates.io/crates/serde) / [serde_json](https://crates.io/crates/serde_json) | 1 / 1 | Serialization of settings, sessions, and AI/MCP configuration |
 | [dirs](https://crates.io/crates/dirs) | 7 | Platform-specific configuration and document directories |
+| [interprocess](https://crates.io/crates/interprocess) | 2.4.11 | Local IPC for single-instance activation and file forwarding |
+| [windows-sys](https://crates.io/crates/windows-sys) / [widestring](https://crates.io/crates/widestring) | 0.61 / 1 | Windows user and session identification, native pipe security descriptors |
+| [libc](https://crates.io/crates/libc) | 0.2 | Unix user identification and safe lock-file opening |
 | [ureq](https://crates.io/crates/ureq) | 3 | HTTP client for remote Markdown images and GitHub update checks |
 | [data-url](https://crates.io/crates/data-url) | 0.3 | Decoding embedded image data URLs |
 | [sys-locale](https://crates.io/crates/sys-locale) | 0.3 | Detecting the system interface language |
@@ -425,6 +435,7 @@ text-file safety, UI/UX, and build verification; vendored gpui-kit guides docume
 | --- | --- |
 | Project website and deployment | [`website/`](website/), [`assets/screenshots/`](assets/screenshots/), [Pages workflow](.github/workflows/pages.yml) |
 | Application startup and keyboard actions | [`src/main.rs`](src/main.rs), [`src/actions.rs`](src/actions.rs) |
+| Single-instance IPC and command-line file paths | [`src/instance.rs`](src/instance.rs), [`src/instance/`](src/instance/) |
 | Root view and feature-specific UI | [`src/app/mod.rs`](src/app/mod.rs) and the other modules in [`src/app/`](src/app/) |
 | Tabs and groups | [`src/app/tabs.rs`](src/app/tabs.rs), [`src/app/tab_bar.rs`](src/app/tab_bar.rs), [`src/app/tab_groups.rs`](src/app/tab_groups.rs), [`src/tab_groups.rs`](src/tab_groups.rs) |
 | Document panes, layout, focus, and pane workflows | [`src/app/dock.rs`](src/app/dock.rs), [`src/app/dock/`](src/app/dock/), [`src/app/tab_bar/panes.rs`](src/app/tab_bar/panes.rs) |

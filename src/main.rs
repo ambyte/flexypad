@@ -29,8 +29,6 @@ mod text_tools;
 mod themes;
 mod updates;
 
-use std::path::PathBuf;
-
 use gpui_kit::component::TitleBar;
 use gpui_kit::*;
 
@@ -88,8 +86,16 @@ impl AssetSource for AppAssets {
 }
 
 fn main() {
-    let paths: Vec<PathBuf> = std::env::args_os().skip(1).map(PathBuf::from).collect();
-    let receiver = match instance::acquire(&paths) {
+    let (paths, instance) = match instance::launch_paths(std::env::args_os().skip(1))
+        .and_then(|paths| instance::acquire(&paths).map(|instance| (paths, instance)))
+    {
+        Ok(launch) => launch,
+        Err(error) => {
+            eprintln!("FlexyPad: {error}");
+            std::process::exit(1);
+        }
+    };
+    let receiver = match instance {
         instance::Instance::Primary(receiver) => receiver,
         // The running instance has been activated with our paths.
         instance::Instance::Forwarded => return,
