@@ -145,24 +145,27 @@
           <h3>Windows</h3>
           <p>Windows 10 or 11. Run the installer or extract the portable ZIP.</p>
           <ul class="package-list">
-            <li><a href="https://github.com/ambyte/flexypad/releases/latest" data-package="-windows-x64-setup.exe">x64 installer <span aria-hidden="true">↗</span></a></li>
-            <li><a href="https://github.com/ambyte/flexypad/releases/latest" data-package="-windows-arm64-setup.exe">ARM64 installer <span aria-hidden="true">↗</span></a></li>
-            <li><a href="https://github.com/ambyte/flexypad/releases/latest" data-package="-windows-x64-portable.zip">x64 portable ZIP <span aria-hidden="true">↗</span></a></li>
-            <li><a href="https://github.com/ambyte/flexypad/releases/latest" data-package="-windows-arm64-portable.zip">ARM64 portable ZIP <span aria-hidden="true">↗</span></a></li>
+            <li><a href="https://github.com/ambyte/flexypad/releases/latest" data-package="-windows-x64-Setup.exe">x64 installer <span aria-hidden="true">↗</span></a></li>
+            <li><a href="https://github.com/ambyte/flexypad/releases/latest" data-package="-windows-arm64-Setup.exe">ARM64 installer <span aria-hidden="true">↗</span></a></li>
+            <li><a href="https://github.com/ambyte/flexypad/releases/latest" data-package="-windows-x64-Portable.zip">x64 portable ZIP <span aria-hidden="true">↗</span></a></li>
+            <li><a href="https://github.com/ambyte/flexypad/releases/latest" data-package="-windows-arm64-Portable.zip">ARM64 portable ZIP <span aria-hidden="true">↗</span></a></li>
           </ul>
         </article>
         <article class="download-card">
           <h3>macOS</h3>
-          <p>Open the DMG and drag FlexyPad.app to the Applications shortcut.</p>
+          <p>Run the PKG installer or extract the portable ZIP and move FlexyPad.app to Applications.</p>
           <ul class="package-list">
-            <li><a href="https://github.com/ambyte/flexypad/releases/latest" data-package="-macos-arm64.dmg">Apple silicon DMG <span aria-hidden="true">↗</span></a></li>
-            <li><a href="https://github.com/ambyte/flexypad/releases/latest" data-package="-macos-x64.dmg">Intel DMG <span aria-hidden="true">↗</span></a></li>
+            <li><a href="https://github.com/ambyte/flexypad/releases/latest" data-package="-macos-arm64-Setup.pkg">Apple silicon installer <span aria-hidden="true">↗</span></a></li>
+            <li><a href="https://github.com/ambyte/flexypad/releases/latest" data-package="-macos-x64-Setup.pkg">Intel installer <span aria-hidden="true">↗</span></a></li>
+            <li><a href="https://github.com/ambyte/flexypad/releases/latest" data-package="-macos-arm64-Portable.zip">Apple silicon portable ZIP <span aria-hidden="true">↗</span></a></li>
+            <li><a href="https://github.com/ambyte/flexypad/releases/latest" data-package="-macos-x64-Portable.zip">Intel portable ZIP <span aria-hidden="true">↗</span></a></li>
           </ul>
         </article>
         <article class="download-card">
           <h3>Linux</h3>
-          <p>For x86-64 desktops. Use your distribution’s package manager.</p>
+          <p>For x86-64 desktops. Make the AppImage executable and run it, or use your distribution’s package manager.</p>
           <ul class="package-list">
+            <li><a href="https://github.com/ambyte/flexypad/releases/latest" data-package="-linux-x86_64.AppImage">AppImage <span aria-hidden="true">↗</span></a></li>
             <li><a href="https://github.com/ambyte/flexypad/releases/latest" data-package="_amd64.deb">Debian / Ubuntu (.deb) <span aria-hidden="true">↗</span></a></li>
             <li><a href="https://github.com/ambyte/flexypad/releases/latest" data-package=".x86_64.rpm">Fedora (.rpm) <span aria-hidden="true">↗</span></a></li>
           </ul>
@@ -183,6 +186,10 @@
         <details>
           <summary>Do I need an account or an internet connection?</summary>
           <p>No account or internet connection is needed to edit local files. Update checks, theme downloads, remote Markdown images, and remote AI services use the network.</p>
+        </details>
+        <details>
+          <summary>How do I update FlexyPad?</summary>
+          <p>Starting with v0.2.0, Windows installers and portable ZIPs, macOS PKG and ZIP packages, and Linux AppImages support built-in updates. Use Help → Check for updates. Unsaved documents are restored after restarting. If you use v0.1.0 or a Linux DEB or RPM package, download and install the new version manually.</p>
         </details>
         <details>
           <summary>What does the AI assistant share?</summary>
