@@ -148,10 +148,13 @@ the program website; library details remain in this README rather than in the Ab
 
 FlexyPad checks the latest published stable GitHub release once at startup and through
 **Help → Check for updates**. Tags use semantic versions such as **v0.1.0**. Drafts and prereleases
-are ignored. A newer version produces a persistent notification with an **Update** button that opens
-that release's page in the default browser. Nothing is downloaded or installed automatically.
-Startup checks are silent when no newer release is available or the network is unavailable;
-manual checks report their result or an error. Requests run in the background with a 15-second timeout.
+are ignored. Velopack packages download newer versions in the background, using delta packages
+when available, and offer **Restart and update** when ready. FlexyPad writes and verifies the
+session backups before handing off to the updater; changing documents during that flush postpones
+installation. Windows installer/portable, macOS PKG/portable, and Linux AppImage support this flow.
+DEB, RPM and standalone builds retain the browser-based release notification. Startup checks are
+silent when no update is available or the network is unavailable; manual checks report their result
+or an error. No update is installed without confirmation.
 
 ## 🤖 AI assistant
 
@@ -386,6 +389,7 @@ the Oniguruma backend are intentionally not enabled.
 | [windows-sys](https://crates.io/crates/windows-sys) / [widestring](https://crates.io/crates/widestring) | 0.61 / 1 | Windows user and session identification, native pipe security descriptors |
 | [libc](https://crates.io/crates/libc) | 0.2 | Unix user identification and safe lock-file opening |
 | [ureq](https://crates.io/crates/ureq) | 3 | HTTP client for remote Markdown images and GitHub update checks |
+| [Velopack](https://crates.io/crates/velopack) | 1.2.161 | Background application updates and restart handoff |
 | [data-url](https://crates.io/crates/data-url) | 0.3 | Decoding embedded image data URLs |
 | [sys-locale](https://crates.io/crates/sys-locale) | 0.3 | Detecting the system interface language |
 | [futures](https://crates.io/crates/futures) | 0.3 | Asynchronous utilities and stream handling |

@@ -29,6 +29,7 @@ futures = "0.3"
 anyhow = "1"
 # Compare GitHub release tags using semantic version precedence.
 semver = "1"
+velopack = "=1.2.161"
 # Line diff behind the file comparison tab (already in the dependency tree via gpui-kit).
 similar = "3"
 data-url = "0.3"
@@ -56,7 +57,7 @@ regex = "1"
 
 [target.'cfg(target_os = "windows")'.dependencies]
 widestring = "1"
-windows-sys = { version = "0.61", features = ["Win32_Security", "Win32_Security_Authorization", "Win32_System_RemoteDesktop", "Win32_System_Threading"] }
+windows-sys = { version = "0.61", features = ["Win32_Security", "Win32_Security_Authorization", "Win32_System_Registry", "Win32_System_RemoteDesktop", "Win32_System_Threading"] }
 windows-native-keyring-store = { version = "1", optional = true }
 # `CREATE_NO_WINDOW` for MCP servers; the version process-wrap uses.
 windows = { version = "0.101", features = ["Win32_System_Threading"], optional = true }

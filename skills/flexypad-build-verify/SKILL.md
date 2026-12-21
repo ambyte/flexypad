@@ -50,7 +50,9 @@ at the top of `main.rs`, otherwise a console window flashes.
 Validate `.github/workflows/release.yml` with `actionlint`; when changing a packager, build and inspect its
 output on the corresponding platform. The workflow pins Rust to a tested version and uses `--locked`.
 Keep its expected asset list in sync with the packagers so a partial release cannot be published.
-On macOS, mount each DMG and check that it contains `FlexyPad.app` and a shortcut to `/Applications`.
+Velopack CLI and Rust SDK versions must match. Every OS/architecture has its own channel and feed.
+Inspect the PKG/ZIP on macOS, Setup/Portable on Windows and AppImage on Linux; test a two-version
+update with unsaved tabs. DEB/RPM must still use the browser-only fallback.
 
 ## Memory measurement (Windows)
 
@@ -112,8 +114,8 @@ use the resolved bindings from Help on macOS and with non-US keyboard layouts.
 20. With `ai`: MCP JSON validation/save/empty template, connection indicators/tooltips, provider-secret
     consent, and browser/device-code OAuth cancellation. No secrets in provider settings JSON; MCP
     environment/header values remain plaintext by design. Use test accounts/servers, not real secrets.
-21. Help shortcuts/About, startup/manual update checks, silent startup network failures, and browser-only
-    update navigation. No downloads or installation should occur.
+21. Help shortcuts/About, startup/manual update checks, silent startup network failures, browser-only
+    fallback, and Velopack background download followed by confirmed restart with session recovery.
 22. Launch again without arguments and with multiple file paths (including relative paths from a
     different working directory and names containing spaces). Verify that only one instance remains,
     the existing window activates, and malformed or foreign IPC messages neither open files nor

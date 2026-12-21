@@ -86,6 +86,7 @@ impl AssetSource for AppAssets {
 }
 
 fn main() {
+    updates::initialize();
     let (paths, instance) = match instance::launch_paths(std::env::args_os().skip(1))
         .and_then(|paths| instance::acquire(&paths).map(|instance| (paths, instance)))
     {

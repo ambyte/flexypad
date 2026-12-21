@@ -84,7 +84,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             build-essential pkg-config libfontconfig-dev libwayland-dev \
             libx11-xcb-dev libxkbcommon-x11-dev libvulkan1 \
-            desktop-file-utils dpkg-dev file rpm
+            desktop-file-utils dpkg-dev file rpm libfuse2 squashfs-tools
       - name: Ensure the Metal compiler is available
         if: runner.os == 'macOS'
         run: |
@@ -117,6 +117,22 @@ jobs:
           rustup toolchain install $toolchain --profile minimal
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           cargo "+$toolchain" build --locked --release --target $env:RUST_TARGET
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: '10.0.x'
+      - name: Install Velopack
+        run: dotnet tool install --global vpk --version 1.2.161
+      - name: Seed Velopack with the previous stable release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p target/release-assets
+          previous=$(gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=100" --jq \
+            '[.[] | select(.draft == false and .prerelease == false) | select(any(.assets[]; .name == "releases.'"$RELEASE_PLATFORM"'.json"))][0].tag_name // empty')
+          if [[ -n "$previous" && "$previous" != "$GITHUB_REF_NAME" ]]; then
+            gh release download "$previous" --pattern "*-${RELEASE_PLATFORM}-full.nupkg" --pattern "releases.${RELEASE_PLATFORM}.json" --dir target/release-assets
+          fi
       - name: Package Linux
         if: runner.os == 'Linux'
         run: bash packaging/linux/package.sh
@@ -127,6 +143,11 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: ./packaging/windows/package.ps1
+      - name: Keep only new release packages
+        shell: bash
+        run: |
+          find target/release-assets -name '*-full.nupkg' ! -name "FlexyPad-${RELEASE_VERSION}-${RELEASE_PLATFORM}-full.nupkg" -delete
+          find target/release-assets \( -name 'RELEASES-*' -o -name 'assets.*.json' \) -delete
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: release-${{ matrix.platform }}
@@ -156,12 +177,25 @@ jobs:
           packages=(
             "flexypad_${RELEASE_VERSION}_amd64.deb"
             "flexypad-${RELEASE_VERSION}-1.x86_64.rpm"
-            "FlexyPad-${RELEASE_VERSION}-macos-x64.dmg"
-            "FlexyPad-${RELEASE_VERSION}-macos-arm64.dmg"
-            "FlexyPad-${RELEASE_VERSION}-windows-x64-setup.exe"
-            "FlexyPad-${RELEASE_VERSION}-windows-x64-portable.zip"
-            "FlexyPad-${RELEASE_VERSION}-windows-arm64-setup.exe"
-            "FlexyPad-${RELEASE_VERSION}-windows-arm64-portable.zip"
+            "releases.macos-x64.json"
+            "releases.macos-arm64.json"
+            "releases.windows-x64.json"
+            "releases.windows-arm64.json"
+            "releases.linux-x86_64.json"
+            "FlexyPad-${RELEASE_VERSION}-windows-x64-full.nupkg"
+            "FlexyPad-${RELEASE_VERSION}-windows-arm64-full.nupkg"
+            "FlexyPad-${RELEASE_VERSION}-macos-x64-full.nupkg"
+            "FlexyPad-${RELEASE_VERSION}-macos-arm64-full.nupkg"
+            "FlexyPad-${RELEASE_VERSION}-linux-x86_64-full.nupkg"
+            "FlexyPad-windows-x64-Setup.exe"
+            "FlexyPad-windows-arm64-Setup.exe"
+            "FlexyPad-windows-x64-Portable.zip"
+            "FlexyPad-windows-arm64-Portable.zip"
+            "FlexyPad-macos-x64-Setup.pkg"
+            "FlexyPad-macos-arm64-Setup.pkg"
+            "FlexyPad-macos-x64-Portable.zip"
+            "FlexyPad-macos-arm64-Portable.zip"
+            "FlexyPad-linux-x86_64.AppImage"
           )
           for package in "${packages[@]}"; do
             if [[ ! -s "$package" ]]; then
@@ -169,7 +203,28 @@ jobs:
               exit 1
             fi
           done
-          sha256sum -- "${packages[@]}" > SHA256SUMS.txt
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+
+          version = os.environ['RELEASE_VERSION']
+          for feed in Path('.').glob('releases.*.json'):
+              channel = feed.name.removeprefix('releases.').removesuffix('.json')
+              assets = json.loads(feed.read_text(encoding='utf-8'))['Assets']
+              current = [asset for asset in assets if asset['Version'] == version]
+              full = f'FlexyPad-{version}-{channel}-full.nupkg'
+              if not any(asset['Type'] == 'Full' and asset['FileName'] == full for asset in current):
+                  raise SystemExit(f'Missing {full} in {feed}')
+              for asset in current:
+                  file = Path(asset['FileName'])
+                  with file.open('rb') as stream:
+                      digest = hashlib.file_digest(stream, 'sha256').hexdigest()
+                  if file.stat().st_size != asset['Size'] or digest != asset['SHA256'].lower():
+                      raise SystemExit(f'Invalid update package {file} in {feed}')
+          PY
+          sha256sum -- * > SHA256SUMS.txt
       - name: Upload to a draft and publish once every asset is present
         working-directory: release-assets
         env:
@@ -184,5 +239,5 @@ jobs:
           else
             gh release create "$tag" --verify-tag --draft --title "FlexyPad $tag" --generate-notes
           fi
-          gh release upload "$tag" --clobber -- ./*.deb ./*.rpm ./*.dmg ./*.zip ./*.exe SHA256SUMS.txt
+          gh release upload "$tag" --clobber -- ./*
           gh release edit "$tag" --draft=false

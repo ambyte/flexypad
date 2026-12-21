@@ -40,3 +40,11 @@ rpmbuild -bb "$source_dir/flexypad.spec" \
   --define "_sourcedir $work/deb" \
   --define "flexypad_version $version"
 install -m644 "$work/rpmbuild/RPMS/x86_64/flexypad-$version-1.x86_64.rpm" "$output/"
+
+mkdir "$work/appimage"
+install -m755 "$binary" "$work/appimage/FlexyPad"
+install -m644 LICENSE "$work/appimage/LICENSE.txt"
+vpk pack --packId FlexyPad --packVersion "$version" --packDir "$work/appimage" \
+  --mainExe FlexyPad --runtime linux-x64 --channel "$RELEASE_PLATFORM" \
+  --packAuthors 'Sergey Gulyaev' --categories 'Utility;TextEditor' \
+  --icon assets/flexypad.png --outputDir "$output"

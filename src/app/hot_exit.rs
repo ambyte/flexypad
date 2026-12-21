@@ -24,8 +24,13 @@ impl FlexyPad {
             cx.background_executor().timer(SESSION_DEBOUNCE).await;
             this.update(cx, |this, cx| {
                 let (backups, snapshot) = this.collect_pending(cx);
-                cx.background_spawn(async move { write_session(backups, snapshot) })
-                    .detach();
+                let previous = this.session_write.take();
+                this.session_write = Some(cx.background_spawn(async move {
+                    if let Some(previous) = previous {
+                        previous.await;
+                    }
+                    write_session(backups, snapshot);
+                }));
             })
             .ok();
         }));

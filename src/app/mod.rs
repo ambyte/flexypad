@@ -96,6 +96,7 @@ pub struct FlexyPad {
     search_panel: Option<Entity<search::SearchPanel>>,
     caret: CaretInfo,
     session_task: Option<Task<()>>,
+    session_write: Option<Task<()>>,
     marks_task: Option<Task<()>>,
     preview_task: Option<Task<()>>,
     update_task: Option<Task<()>>,
@@ -153,8 +154,17 @@ impl FlexyPad {
                 }
             }),
             cx.on_app_quit(|this, cx| {
+                let previous = this.session_write.take();
+                if this.update_task.is_some() {
+                    for document in &mut this.documents {
+                        document.backup_stale = true;
+                    }
+                }
                 let (backups, snapshot) = this.collect_pending(cx);
                 cx.background_executor().spawn(async move {
+                    if let Some(previous) = previous {
+                        previous.await;
+                    }
                     hot_exit::write_session(backups, snapshot);
                 })
             }),
@@ -190,6 +200,7 @@ impl FlexyPad {
             search_panel: None,
             caret: CaretInfo::default(),
             session_task: None,
+            session_write: None,
             marks_task: None,
             preview_task: None,
             update_task: None,

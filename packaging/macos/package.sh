@@ -39,13 +39,31 @@ cat > "$app/Contents/Info.plist" <<EOF
 </plist>
 EOF
 plutil -lint "$app/Contents/Info.plist"
-codesign --force --sign - "$app"
-codesign --verify --strict "$app"
-
-image_root="$work/image"
-mkdir "$image_root"
-mv "$app" "$image_root/"
-ln -s /Applications "$image_root/Applications"
-dmg="$output/FlexyPad-$version-${RELEASE_PLATFORM:?}.dmg"
-hdiutil create -ov -volname FlexyPad -srcfolder "$image_root" -format UDZO "$dmg"
-hdiutil verify "$dmg"
+# Velopack injects its updater before signing. Its 1.2 CLI always requests a
+# timestamp, which is not available for our ad-hoc signature.
+mkdir "$work/bin"
+cat > "$work/bin/codesign" <<'EOF'
+#!/usr/bin/env bash
+args=()
+for arg in "$@"; do
+  if [[ "$arg" == --timestamp ]]; then
+    args+=(--timestamp=none)
+  else
+    args+=("$arg")
+  fi
+done
+exec /usr/bin/codesign "${args[@]}"
+EOF
+chmod +x "$work/bin/codesign"
+cat > "$work/flexypad.entitlements" <<'EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict/></plist>
+EOF
+PATH="$work/bin:$PATH" vpk pack --packId FlexyPad --packVersion "$version" --packDir "$app" \
+  --runtime "osx-${RELEASE_PLATFORM#macos-}" --channel "$RELEASE_PLATFORM" \
+  --packAuthors 'Sergey Gulyaev' \
+  --signAppIdentity=- --signEntitlements "$work/flexypad.entitlements" \
+  --outputDir "$output"
+ditto -x -k "$output/FlexyPad-$RELEASE_PLATFORM-Portable.zip" "$work/verify"
+/usr/bin/codesign --verify --deep --strict "$work/verify/FlexyPad.app"

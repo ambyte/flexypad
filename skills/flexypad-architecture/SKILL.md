@@ -143,8 +143,10 @@ Rules:
   Methods called from another module are `pub(super)`; everything else stays private to its module.
   `help.rs` owns Help actions and update feedback. `FlexyPad` retains one `update_task`; concurrent
   manual checks join the startup check and request visible feedback. `updates.rs` has no GPUI state:
-  its bounded GitHub request runs only on a background executor. Update buttons open a constructed
-  release URL, never install files. About uses an embedded SVG from `AppAssets` (no filesystem I/O),
+  Velopack checks and downloads run on a background executor; unmanaged builds retain the bounded
+  GitHub release lookup. Restart and update flushes every dirty backup and the session, checks for
+  intervening edits, then uses Velopack's wait-for-exit updater and normal GPUI quit. Session writes
+  are chained so an older debounce cannot overwrite the update snapshot. About uses an embedded SVG from `AppAssets` (no filesystem I/O),
   displays package version and author, and links to the Apache-2.0 license and program website.
 - `app/region.rs` - the sidebar is a `Region<S>` entity embedded with `.cached(style)`.
   The window redraws on every editor notification (the caret blinks twice a second); a cached region

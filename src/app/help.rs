@@ -46,14 +46,19 @@ impl FlexyPad {
         if self.update_task.is_some() {
             return;
         }
-        let task = cx.background_spawn(async { updates::check() });
+        let task = cx.background_spawn(async { updates::prepare() });
         self.update_task = Some(cx.spawn_in(window, async move |this, cx| {
             let result = task.await;
             this.update_in(cx, |this, window, cx| {
                 this.update_task = None;
                 let manual = std::mem::take(&mut this.update_requested);
                 match result {
-                    Ok(Some(update)) => notify_update(update, window, cx),
+                    Ok(Some(updates::AvailableUpdate::Browser(update))) => {
+                        notify_update(update, window, cx)
+                    }
+                    Ok(Some(updates::AvailableUpdate::Ready(manager, asset))) => {
+                        notify_ready(manager, asset, cx.entity().downgrade(), window, cx);
+                    }
                     Ok(None) if manual => window.push_notification(
                         t!("help.up_to_date", version = updates::CURRENT_VERSION),
                         cx,
@@ -230,6 +235,126 @@ fn notify_update(update: updates::Update, window: &mut Window, cx: &mut App) {
             }),
         cx,
     );
+}
+
+fn notify_ready(
+    manager: velopack::UpdateManager,
+    asset: velopack::VelopackAsset,
+    app: WeakEntity<FlexyPad>,
+    window: &mut Window,
+    cx: &mut App,
+) {
+    window.push_notification(
+        Notification::new()
+            .id::<updates::Update>()
+            .autohide(false)
+            .content(move |_, _, _| {
+                let manager = manager.clone();
+                let asset = asset.clone();
+                let app = app.clone();
+                v_flex()
+                    .gap_2()
+                    .child(t!(
+                        "help.update_available",
+                        version = asset.Version,
+                        current = updates::CURRENT_VERSION
+                    ))
+                    .child(
+                        Button::new("install-update")
+                            .label(tr("help.restart_update"))
+                            .on_click(move |_, window, cx| {
+                                app.update(cx, |this, cx| {
+                                    this.install_update(manager.clone(), asset.clone(), window, cx);
+                                })
+                                .ok();
+                            }),
+                    )
+                    .into_any_element()
+            }),
+        cx,
+    );
+}
+
+impl FlexyPad {
+    fn install_update(
+        &mut self,
+        manager: velopack::UpdateManager,
+        asset: velopack::VelopackAsset,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if self.update_task.is_some() || self.saves_in_flight != 0 {
+            window.push_notification(tr("help.update_retry"), cx);
+            return;
+        }
+        self.session_task = None;
+        for document in &mut self.documents {
+            document.backup_stale = true;
+        }
+        let (backups, snapshot) = self.collect_pending(cx);
+        let previous = self.session_write.take();
+        let (sender, receiver) = futures::channel::oneshot::channel();
+        self.session_write = Some(cx.background_spawn(async move {
+            if let Some(previous) = previous {
+                previous.await;
+            }
+            let result = (|| {
+                for (id, text) in backups {
+                    crate::session::write_backup_checked(id, &text)?;
+                }
+                crate::session::save_checked(&snapshot)?;
+                Ok::<_, anyhow::Error>(snapshot)
+            })();
+            sender.send(result).ok();
+        }));
+        self.update_task = Some(cx.spawn_in(window, async move |this, cx| {
+            let result = receiver.await.unwrap_or_else(|error| Err(error.into()));
+            this.update_in(cx, |this, window, cx| {
+                this.update_task = None;
+                this.update_requested = false;
+                let result = result.and_then(|snapshot| {
+                    if this.session_task.is_some()
+                        || this.saves_in_flight != 0
+                        || this
+                            .documents
+                            .iter()
+                            .any(|doc| doc.dirty && doc.backup_stale)
+                    {
+                        return Ok(false);
+                    }
+                    let (_, current) = this.collect_pending(cx);
+                    if serde_json::to_value(current)? != serde_json::to_value(snapshot)? {
+                        return Ok(false);
+                    }
+                    manager.wait_exit_then_apply_updates(
+                        &asset,
+                        false,
+                        true,
+                        std::iter::empty::<String>(),
+                    )?;
+                    Ok(true)
+                });
+                match result {
+                    Ok(true) => cx.quit(),
+                    Ok(false) => {
+                        this.schedule_session(cx);
+                        window.push_notification(tr("help.update_retry"), cx);
+                    }
+                    Err(error) => {
+                        for document in &mut this.documents {
+                            document.backup_stale = true;
+                        }
+                        this.schedule_session(cx);
+                        window.push_notification(
+                            t!("help.update_failed", reason = error.to_string()),
+                            cx,
+                        );
+                    }
+                }
+            })
+            .ok();
+        }));
+    }
 }
 
 fn close_footer() -> DialogFooter {

@@ -39,6 +39,14 @@ API differences. Do not edit the copies; refresh them from upstream. Component p
 - Single-instance IPC: `interprocess` with platform-specific user identification and access controls;
   this works independently of the `ai` feature and must not expose a TCP listening port.
 - File comparison: `similar` 2 for line-based patches, displayed with gpui-kit's diff components.
+- Self-updates: `velopack` 1.2.161, paired with the same `vpk` CLI in release CI. Stable GitHub
+  release feeds use separate OS/architecture channels. Windows Setup/Portable, macOS PKG/ZIP and
+  Linux AppImage update in place; DEB/RPM and standalone binaries use the browser fallback.
+  Initialize Velopack before single-instance IPC to handle installer hooks; disable startup auto-apply.
+  Install only after a checked session flush and ordinary GPUI quit. No Inno Setup migration.
+  Windows install/update/uninstall hooks manage their own localized Explorer context-menu entry;
+  the portable package does not register it.
+  Linux/macOS cache packages per user and architecture rather than Velopack's shared Linux /var/tmp path.
 - AI agent (the **`ai`** feature, enabled by default): `rig` 0.47 with `default-features = false`
   (no CLI launcher), `rmcp` 3.15.0, `process-wrap` 11.1.0 for stdio, and a dedicated Tokio runtime.
   Keep the direct `process-wrap` dependency aligned with `rmcp`'s stdio transport so both use
@@ -54,7 +62,7 @@ build.rs         embeds the executable icon (embed-resource, ICON resource ID 1,
 assets/
   flexypad.svg   icon source; build_icon.py generates .ico and .png (command in its docstring)
 .github/workflows/release.yml  builds stable version tags and publishes after every package succeeds
-packaging/        Linux DEB/RPM, macOS DMG, and Windows installer/portable ZIP
+packaging/        Velopack Windows installer/portable ZIP, macOS PKG/ZIP, Linux AppImage + DEB/RPM
 locales/         twelve flat JSON UI-translation catalogs, embedded at compile time
 src/
   main.rs        bootstrap: application(), initialization, key bindings, window
@@ -131,7 +139,7 @@ src/
   text_tools.rs  pure line/case/naming transformations (heck); Unicode and tab-stop tests
   hashes.rs      pure streaming MD5/SHA-1/SHA-256/CRC32, 64 KiB buffer, raw file bytes
   system_tools.rs background-only OS commands and mapped-drive to UNC conversion
-  updates.rs     background stable GitHub release check and semver vX.Y.Z tag comparison
+  updates.rs     background Velopack download, fallback stable GitHub release check
 ```
 
 ## Non-negotiable rules

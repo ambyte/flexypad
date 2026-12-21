@@ -71,6 +71,7 @@ fn isolated_app(window: &mut Window, cx: &mut Context<FlexyPad>) -> FlexyPad {
         search_panel: None,
         caret: CaretInfo::default(),
         session_task: None,
+        session_write: None,
         marks_task: None,
         preview_task: None,
         update_task: None,

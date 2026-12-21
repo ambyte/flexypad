@@ -152,9 +152,10 @@ description, then Sergey Gulyaev and an Apache License 2.0 link separated by a t
 Its footer has the program website link and Close. Do not show the library list in this dialog.
 Links use Base Link for pointer/keyboard activation and focus. Both dialogs use the framework's scrollable body.
 Update checks use the latest stable GitHub release tagged `vX.Y.Z`, once at startup and on demand.
-A newer release produces a persistent, non-modal notification with an Update button and explicit
-browser-only behavior. Manual checks show progress and either no-new-release or error feedback;
-startup network errors and no-update results stay silent. No automatic downloads or installation.
+A Velopack-managed build downloads the update in the background and shows a persistent Restart and
+update notification when ready. Installation requires confirmation and a successful session flush.
+Unmanaged builds show the browser-only Update button. Manual checks report results or errors;
+startup network errors and no-update results stay silent.
 
 Tools commands use the selection or whole document without one; changes are one undoable edit and
 never save. Line sorting offers normal, ignore-case and natural orders in both directions. Naming

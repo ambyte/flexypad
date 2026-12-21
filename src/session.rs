@@ -76,20 +76,24 @@ pub fn load() -> SessionSnapshot {
 }
 
 pub fn save(snapshot: &SessionSnapshot) {
-    match serde_json::to_vec_pretty(snapshot) {
-        Ok(bytes) => {
-            if let Err(error) = files::write_atomic(&session_path(), &bytes) {
-                eprintln!("flexypad: cannot save session: {error}");
-            }
-        }
-        Err(error) => eprintln!("flexypad: cannot serialize session: {error}"),
+    if let Err(error) = save_checked(snapshot) {
+        eprintln!("flexypad: cannot save session: {error}");
     }
 }
 
+pub fn save_checked(snapshot: &SessionSnapshot) -> anyhow::Result<()> {
+    files::write_atomic(&session_path(), &serde_json::to_vec_pretty(snapshot)?)?;
+    Ok(())
+}
+
 pub fn write_backup(id: u64, text: &str) {
-    if let Err(error) = files::write_atomic(&backup_path(id), text.as_bytes()) {
+    if let Err(error) = write_backup_checked(id, text) {
         eprintln!("flexypad: cannot write backup {id}: {error}");
     }
+}
+
+pub fn write_backup_checked(id: u64, text: &str) -> std::io::Result<()> {
+    files::write_atomic(&backup_path(id), text.as_bytes())
 }
 
 pub fn read_backup(id: u64) -> Option<String> {
