@@ -30,7 +30,7 @@ const LOCALES: [&str; 12] = [
     include_str!("../locales/pl.json"),
     include_str!("../locales/ja.json"),
     include_str!("../locales/zh-CN.json"),
-    include_str!("../locales/ko.json"),    
+    include_str!("../locales/ko.json"),
 ];
 
 /// A concrete interface language.
@@ -48,7 +48,7 @@ pub enum Lang {
     Pl,
     Ja,
     ZhCn,
-    Ko,    
+    Ko,
 }
 
 impl Lang {
@@ -65,7 +65,7 @@ impl Lang {
             "pl" => Self::Pl,
             "ja" => Self::Ja,
             "zh" => Self::ZhCn,
-            "ko" => Self::Ko,            
+            "ko" => Self::Ko,
             _ => Self::En,
         }
     }
@@ -106,7 +106,7 @@ pub enum UiLanguage {
     Polish,
     Japanese,
     Chinese,
-    Korean,    
+    Korean,
 }
 
 impl UiLanguage {
@@ -123,7 +123,7 @@ impl UiLanguage {
         Self::Polish,
         Self::Japanese,
         Self::Chinese,
-        Self::Korean,        
+        Self::Korean,
     ];
 
     /// Language names are not translated: each one is written in its own language,
@@ -142,7 +142,7 @@ impl UiLanguage {
             UiLanguage::Polish => "Polski",
             UiLanguage::Japanese => "日本語",
             UiLanguage::Chinese => "简体中文",
-            UiLanguage::Korean => "한국어",            
+            UiLanguage::Korean => "한국어",
         }
     }
 
@@ -159,7 +159,7 @@ impl UiLanguage {
             UiLanguage::Polish => Lang::Pl,
             UiLanguage::Japanese => Lang::Ja,
             UiLanguage::Chinese => Lang::ZhCn,
-            UiLanguage::Korean => Lang::Ko,            
+            UiLanguage::Korean => Lang::Ko,
             UiLanguage::System => {
                 sys_locale::get_locale().map_or(Lang::En, |locale| Lang::from_locale(&locale))
             }
@@ -383,7 +383,7 @@ mod tests {
             (Lang::De, "en"),
             (Lang::Uk, "uk"),
             (Lang::Pl, "en"),
-            (Lang::Ko, "en"),            
+            (Lang::Ko, "en"),
         ] {
             assert_eq!(lang.component_locale(), locale);
         }

@@ -275,14 +275,13 @@ impl FlexyPad {
             return;
         }
         let (id, algorithm) = (document.id, action.algorithm);
-        let task;
-        let source;
-        if action.from_file {
+        let (source, task) = if action.from_file {
             let Some(path) = document.path.clone() else {
                 return;
             };
-            source = path.display().to_string();
-            task = cx.background_spawn(async move { hashes::file(&path, algorithm) });
+            let source = path.display().to_string();
+            let task = cx.background_spawn(async move { hashes::file(&path, algorithm) });
+            (source, task)
         } else {
             let editor = document.editor.read(cx);
             let range = editor.selected_range();
@@ -290,12 +289,13 @@ impl FlexyPad {
                 return;
             }
             let rope = editor.text().clone();
-            source = tr("tools.hash_selection").to_string();
-            task = cx.background_spawn(async move {
+            let source = tr("tools.hash_selection").to_string();
+            let task = cx.background_spawn(async move {
                 let selected = rope.slice(range).to_string();
                 hashes::reader(selected.as_bytes(), algorithm)
             });
-        }
+            (source, task)
+        };
         window.push_notification(tr("tools.working"), cx);
         self.tools_task = Some(cx.spawn_in(window, async move |this, cx| {
             let result = task.await;

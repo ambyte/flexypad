@@ -6,7 +6,10 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 use futures::channel::mpsc;
 use rig::error::BoxError;
-use rig::http_client::{self, Bytes, DynHttpClient, HttpClientExt, LazyBody, MultipartForm, Request, Response, StreamingResponse};
+use rig::http_client::{
+    self, Bytes, DynHttpClient, HttpClientExt, LazyBody, MultipartForm, Request, Response,
+    StreamingResponse,
+};
 use rig::providers::auth::{DeviceCodeHandler, MemoryTokenStore, StoreLock, TokenStore};
 use rig::providers::chatgpt::auth::{AuthSource, Authenticator, SignInMethod, SignInPrompt};
 use rig::wasm_compat::WasmBoxedFuture;
@@ -263,7 +266,7 @@ async fn load_catalog(http: &impl HttpClientExt) -> Result<Vec<String>, String> 
         http::header::USER_AGENT,
         concat!("FlexyPad/", env!("CARGO_PKG_VERSION")),
     )
-        .body(Bytes::new())
+    .body(Bytes::new())
     .map_err(|error| error.to_string())?;
     let response = http
         .send(request)
@@ -370,23 +373,18 @@ impl SignedInHttp {
             .auth_context(&self.inner)
             .await
             .map_err(http_client::Error::permanent)?;
-        let mut authorization: http::HeaderValue =
-            format!("Bearer {}", context.api_key.expose())
-                .parse()
-                .map_err(http_client::Error::permanent)?;
+        let mut authorization: http::HeaderValue = format!("Bearer {}", context.api_key.expose())
+            .parse()
+            .map_err(http_client::Error::permanent)?;
         authorization.set_sensitive(true);
         request
             .headers_mut()
             .insert(http::header::AUTHORIZATION, authorization);
         if let Some(account) = context.account_id {
-            request
-                .headers_mut()
-                .insert(
-                    "chatgpt-account-id",
-                    account
-                        .parse()
-                        .map_err(http_client::Error::permanent)?,
-                );
+            request.headers_mut().insert(
+                "chatgpt-account-id",
+                account.parse().map_err(http_client::Error::permanent)?,
+            );
         }
         Ok(request)
     }
@@ -413,7 +411,10 @@ impl HttpClientExt for SignedInHttp {
         }
     }
 
-    async fn send_streaming(&self, request: Request<Bytes>) -> http_client::Result<StreamingResponse> {
+    async fn send_streaming(
+        &self,
+        request: Request<Bytes>,
+    ) -> http_client::Result<StreamingResponse> {
         self.inner
             .send_streaming(self.authorize(request).await?)
             .await

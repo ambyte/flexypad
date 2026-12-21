@@ -9,7 +9,7 @@ use serde::Deserialize;
 #[cfg(target_os = "windows")]
 mod explorer;
 
-pub const WEBSITE: &str = "https://flexypad.app";
+pub const WEBSITE: &str = "https://github.com/ambyte/flexypad";
 pub const CURRENT_VERSION: &str = env!("CARGO_PKG_VERSION");
 const RELEASES_API: &str = "https://api.github.com/repos/ambyte/flexypad/releases/latest";
 
