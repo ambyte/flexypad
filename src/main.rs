@@ -122,6 +122,9 @@ fn main() {
 
             let opening = gpui_kit::open_window(
                 WindowOptions {
+                    // Match the desktop entry on Wayland and WM_CLASS on X11.
+                    #[cfg(target_os = "linux")]
+                    app_id: Some("flexypad".into()),
                     ..TitleBar::window_options()
                 },
                 cx,

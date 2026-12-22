@@ -4,6 +4,7 @@ Name=FlexyPad
 Comment=Edit text files
 Exec=flexypad %F
 Icon=flexypad
+StartupWMClass=flexypad
 Terminal=false
 Categories=Utility;TextEditor;
 MimeType=text/plain;
