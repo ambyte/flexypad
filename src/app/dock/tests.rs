@@ -6,6 +6,56 @@ use gpui_kit::{AppContext as _, TestAppContext};
 use std::time::Duration;
 
 #[gpui_kit::test]
+async fn opening_file_replaces_pristine_tab_and_its_panel(cx: &mut TestAppContext) {
+    let (handle, view) = fixture(cx);
+    let original = cx.update(|cx| view.read(cx).active_document().id);
+    let nonce = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_nanos();
+    let path = std::env::temp_dir().join(format!("flexypad-open-pane-{nonce}.txt"));
+    std::fs::write(&path, "opened text").unwrap();
+    cx.update_window(handle, |_, window, cx| {
+        window.render_frame(cx);
+        view.update(cx, |root, cx| {
+            root.open_paths(vec![path.clone()], window, cx)
+        });
+    })
+    .unwrap();
+    cx.wait_for(handle, Duration::from_secs(2), |_, cx| {
+        view.read(cx).active_document().path.as_ref() == Some(&path)
+    })
+    .await;
+    cx.update_window(handle, |_, window, cx| {
+        window.render_frame(cx);
+        view.update(cx, |root, cx| {
+            let document = root.active_document();
+            assert_eq!(root.documents.len(), 1);
+            assert_eq!(root.panels.len(), 1);
+            assert!(root.panel_id(original).is_none());
+            assert_eq!(root.pane_nodes(cx).len(), 1);
+            assert_eq!(root.pane_documents(document.id, cx), vec![document.id]);
+            assert_eq!(root.visible_documents(cx), vec![document.id]);
+            assert_eq!(document.editor.read(cx).value().as_ref(), "opened text");
+            root.session_task = None;
+        });
+        window.press("ctrl-w", cx);
+    })
+    .unwrap();
+    cx.run_until_parked();
+    cx.update(|cx| {
+        view.update(cx, |root, cx| {
+            assert_eq!(root.documents.len(), 1);
+            assert_eq!(root.panels.len(), 1);
+            assert!(root.active_document().path.is_none());
+            assert_eq!(root.visible_documents(cx), vec![root.active_document().id]);
+            root.session_task = None;
+        });
+    });
+    std::fs::remove_file(path).unwrap();
+}
+
+#[gpui_kit::test]
 fn moving_dirty_document_preserves_entity_undo_and_pane_selection(cx: &mut TestAppContext) {
     let (handle, view) = fixture(cx);
     let (first, editor) = cx.update(|cx| {

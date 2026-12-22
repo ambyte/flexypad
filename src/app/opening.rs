@@ -249,11 +249,9 @@ impl FlexyPad {
                     return None;
                 }
                 let language = language::detect(&path);
-                let pristine =
-                    self.documents.len() == 1 && self.is_pristine(&self.documents[0], cx);
-                if pristine {
-                    self.documents.clear();
-                }
+                let pristine = (self.documents.len() == 1
+                    && self.is_pristine(&self.documents[0], cx))
+                .then(|| self.documents[0].id);
                 let id = self.allocate_id();
                 self.settings.remember_file(path.clone());
                 self.settings.save();
@@ -270,7 +268,12 @@ impl FlexyPad {
                     window,
                     cx,
                 );
-                self.activate(index, window, cx);
+                // Keep the existing pane alive until its replacement has been installed.
+                if let Some(pristine) = pristine {
+                    self.remove_document(pristine, window, cx);
+                } else {
+                    self.activate(index, window, cx);
+                }
                 return Some(id);
             }
             LoadOutcome::Binary => window.push_notification(
@@ -453,7 +456,7 @@ impl FlexyPad {
     /// If the active file changed on disk, ask whether to reload it or keep the editor text.
     /// Runs only while the window is focused and only for the active tab.
     pub(super) fn check_external_change(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if self.saves_in_flight > 0 || !window.is_window_active() || window.has_active_dialog(cx) {
+        if self.saves_in_flight > 0 || !window.is_window_active() {
             return;
         }
         let Some(document) = self.documents.get(self.active) else {
@@ -462,6 +465,10 @@ impl FlexyPad {
         let (Some(path), Some(known)) = (document.path.clone(), document.disk_modified) else {
             return;
         };
+        // Untitled documents can be activated before the component root is mounted.
+        if window.has_active_dialog(cx) {
+            return;
+        }
         let (id, prompted) = (document.id, document.prompted_modified);
         let task = cx.background_spawn(async move {
             match std::fs::metadata(&path) {
